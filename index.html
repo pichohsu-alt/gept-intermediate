@@ -1241,6 +1241,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const STORAGE_KEY = 'gept_intermediate_v1';
   const EMAIL_KEY = 'gept_intermediate_bound_email';
   const NAME_KEY = 'gept_intermediate_student_name';
+  // 將您在 Google Apps Script 部署的「網頁應用程式網址」貼在下方引號內即可啟用跨裝置雲端同步
+  const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzoxY8wIScwDCcWBTWF7KFTQ3M0wa4DNhNCmHzkBqPg4br598sOSn6JMOBw7upXREZfSQ/exec';
 
   let boundEmail = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
   let studentName = (localStorage.getItem(NAME_KEY) || '').trim();
@@ -1250,9 +1252,19 @@ document.addEventListener('DOMContentLoaded', () => {
   let slowSpeech = false;
   let activeFolderName = null;
   let activeBlobUrls = [];
+  let syncTimer = null;
+
+  const SRS_INTERVALS = [
+    { label: '重來', sub: '1 分鐘後', ms: 60 * 1000, cls: 'from-rose-500 to-pink-600' },
+    { label: '困難', sub: '5 分鐘後', ms: 5 * 60 * 1000, cls: 'from-orange-400 to-orange-600' },
+    { label: '有點印象', sub: '1 天後', ms: 24 * 60 * 60 * 1000, cls: 'from-amber-400 to-yellow-500' },
+    { label: '模糊', sub: '3 天後', ms: 3 * 24 * 60 * 60 * 1000, cls: 'from-emerald-400 to-green-600' },
+    { label: '清楚', sub: '7 天後', ms: 7 * 24 * 60 * 60 * 1000, cls: 'from-sky-400 to-blue-600' },
+    { label: '熟記', sub: '14 天後', ms: 14 * 24 * 60 * 60 * 1000, cls: 'from-violet-500 to-purple-600' }
+  ];
 
   const PLAN_16_WEEKS = [
-    { m: 'Month 1', w: 'Week 1–4', title: '基礎打底與學術字彙', desc: '主題 1「學術與思考」＋ LTTC 單字群與擴充法' },
+    { m: 'Month 1', w: 'Week 1–4', title: '核心字彙與基礎打底', desc: '主題 1「學術與思考」＋ LTTC 單字群與單字擴充法' },
     { m: 'Month 2', w: 'Week 5–8', title: '社會商業與句型突破', desc: '主題 2「社會與商業」＋ LTTC 分詞構句與片語助動詞' },
     { m: 'Month 3', w: 'Week 9–12', title: '科技環境與聽讀強化', desc: '主題 3「科技與環境」＋ LTTC 閱讀推理、轉折詞、聽力秘技 1–3' },
     { m: 'Month 4', w: 'Week 13–16', title: '生活實戰與全真衝刺', desc: '主題 4「生活與行動」＋ LTTC 聽力 4 與聽讀整合 ＋ 免費資源模擬考' }
@@ -1278,6 +1290,7 @@ document.addEventListener('DOMContentLoaded', () => {
       learnedWords: [],
       wordbook: [],
       mistakes: [],
+      srs: {},
       rewards: DEFAULT_REWARDS.map(r => ({ ...r })),
       libQueue: { current: null, next: null },
       libraryRewarded: {}
@@ -1297,6 +1310,7 @@ document.addEventListener('DOMContentLoaded', () => {
           learnedWords: Array.isArray(p.learnedWords) ? p.learnedWords : [],
           wordbook: Array.isArray(p.wordbook) ? p.wordbook : [],
           mistakes: Array.isArray(p.mistakes) ? p.mistakes : [],
+          srs: p.srs || {},
           rewards: Array.isArray(p.rewards) ? p.rewards : DEFAULT_REWARDS.map(r => ({ ...r })),
           libQueue: p.libQueue || { current: null, next: null },
           libraryRewarded: p.libraryRewarded || {}
@@ -1308,19 +1322,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let state = loadState();
 
+  async function syncToCloud() {
+    if (!CLOUD_API_URL || !boundEmail) return;
+    try {
+      await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ email: boundEmail, name: studentName, coins: state.coins || 0, state })
+      });
+    } catch (e) {}
+  }
+
+  async function loadFromCloud(email) {
+    if (!CLOUD_API_URL || !email) return null;
+    try {
+      const res = await fetch(`${CLOUD_API_URL}?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      if (data && data.ok && data.found && data.state) {
+        return { name: data.name || '', state: JSON.parse(data.state) };
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function saveState() {
     try {
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(state));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
     updateHeader();
-  }
-
-  function ensureLibQueueState() {
-    if (!state.libQueue) state.libQueue = { current: null, next: null };
-    if (!Array.isArray(state.wordbook)) state.wordbook = [];
-    if (!Array.isArray(state.learnedWords)) state.learnedWords = [];
-    if (!state.libraryRewarded) state.libraryRewarded = {};
+    if (CLOUD_API_URL && boundEmail) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncToCloud, 800);
+    }
   }
 
   let toastTimer = null;
@@ -1334,38 +1368,48 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
   }
 
-  function stopSpeech() { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  function stopSpeech() {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
   function speak(text) {
     if (!('speechSynthesis' in window)) return showToast('瀏覽器不支援語音朗讀喔！', '⚠️');
     try {
       stopSpeech();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
-      u.rate = slowSpeech ? 0.65 : 0.92;
+      u.rate = slowSpeech ? 0.68 : 0.94;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
 
-  function updateHeader() {
-    const c = document.getElementById('stat-coins');
-    const s = document.getElementById('streak-badge');
-    const l = document.getElementById('user-level-badge');
-    const eb = document.getElementById('email-badge-text');
-    const sc = document.getElementById('shop-coins');
-    if (c) c.textContent = state.coins;
-    if (sc) sc.textContent = state.coins;
-    if (s) s.textContent = `🔥 連續 ${state.streak || 1} 天`;
-    if (l) l.textContent = Math.floor((state.coins || 0) / 50) + 1;
-    if (eb) eb.textContent = boundEmail ? (studentName || boundEmail.split('@')[0]).slice(0, 10) : '登入 / 綁定';
+  function ensureLibQueueState() {
+    if (!state.libQueue) state.libQueue = { current: null, next: null };
+    if (!Array.isArray(state.wordbook)) state.wordbook = [];
+    if (!Array.isArray(state.learnedWords)) state.learnedWords = [];
+    if (!state.libraryRewarded) state.libraryRewarded = {};
+  }
 
+  function updateHeader() {
+    const coinsEl = document.getElementById('stat-coins');
+    if (coinsEl) coinsEl.textContent = state.coins || 0;
+    const shopEl = document.getElementById('shop-coins');
+    if (shopEl) shopEl.textContent = state.coins || 0;
+    const streakEl = document.getElementById('streak-badge');
+    if (streakEl) streakEl.textContent = `🔥 連續 ${state.streak || 1} 天`;
+    const lvlEl = document.getElementById('user-level-badge');
+    if (lvlEl) lvlEl.textContent = Math.floor((state.coins || 0) / 60) + 1;
+    const emailBadge = document.getElementById('email-badge-text');
+    if (emailBadge) emailBadge.textContent = boundEmail ? (studentName || boundEmail.split('@')[0]).slice(0, 10) : '登入 / 綁定';
     const u = INTERMEDIATE_UNITS[currentUnit];
     if (u) {
       const doneArr = (state.learned && state.learned[currentUnit]) ? state.learned[currentUnit] : [];
-      const total = (u.vocab || []).length;
-      const pt = document.getElementById('unit-prog-text');
-      const pb = document.getElementById('unit-prog-bar');
-      if (pt) pt.textContent = `${doneArr.length}/${total}`;
-      if (pb) pb.style.width = `${total > 0 ? Math.min(100, Math.round((doneArr.length / total) * 100)) : 0}%`;
+      const progTxt = document.getElementById('unit-prog-text');
+      const progBar = document.getElementById('unit-prog-bar');
+      if (progTxt) progTxt.textContent = `${doneArr.length}/${u.vocab.length}`;
+      if (progBar) progBar.style.width = `${u.vocab.length ? Math.round((doneArr.length / u.vocab.length) * 100) : 0}%`;
     }
   }
 
@@ -1430,7 +1474,8 @@ document.addEventListener('DOMContentLoaded', () => {
       [
         { id: 'cards', label: `🃏 翻翻卡 (${doneArr.length}/${u.vocab.length})`, cls: 'bg-indigo-600 text-white' },
         { id: 'quiz', label: '📝 單字測驗', cls: 'bg-emerald-500 text-white' },
-        { id: 'spell', label: '✍️ 拼字挑戰', cls: 'bg-blue-500 text-white' }
+        { id: 'spell', label: '✍️ 拼字挑戰', cls: 'bg-blue-500 text-white' },
+        { id: 'srs', label: '🧠 智慧翻卡', cls: 'bg-slate-900 text-white' }
       ].forEach(m => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1496,67 +1541,107 @@ document.addEventListener('DOMContentLoaded', () => {
                 state.coins += 1; saveState();
                 fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
               } else {
-            row.innerHTML = `
-              <div class="flex flex-wrap justify-between items-center gap-2">
-                <span class="text-xs font-bold text-pink-800 truncate">📄 ${f.name}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" class="btn-scan-pdf px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-pink-500 text-white text-[11px] font-bold btn-candy">🔍 辨識英檢單字</button>
-                  <a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-pink-600 text-[11px] font-bold border border-pink-200">新視窗開啟</a>
-                  <a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold border border-pink-200">下載</a>
-                  <button type="button" class="d text-xs text-rose-500 px-1">🗑️</button>
-                </div>
-              </div>
-              <div class="pdf-viewer-box space-y-2">
-                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-indigo-100 text-xs font-bold text-slate-700">
-                  <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 disabled:opacity-40">◀ 上一頁</button>
-                  <span class="pdf-page-info">載入 PDF 中...</span>
-                  <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 disabled:opacity-40">下一頁 ▶</button>
-                </div>
-                <div class="w-full overflow-x-auto rounded-xl border border-indigo-100 bg-slate-100 flex justify-center p-2">
-                  <canvas class="pdf-canvas max-w-full h-auto shadow-sm bg-white rounded-lg"></canvas>
-                </div>
-              </div>`;
-            row.querySelector('.btn-scan-pdf').addEventListener('click', () => scanPdfForGeptVocab(f, folderName));
-            pEl.appendChild(row);
-
-            // 使用 PDF.js 直接將 PDF 畫在 <canvas> 上，避開 iFrame 封鎖哭臉圖示
-            (async () => {
-              const pageInfo = row.querySelector('.pdf-page-info');
-              const prevBtn = row.querySelector('.pdf-prev');
-              const nextBtn = row.querySelector('.pdf-next');
-              const canvas = row.querySelector('.pdf-canvas');
-              const ctx = canvas.getContext('2d');
-              try {
-                if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js 尚未載入');
-                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                const ab = await f.blob.arrayBuffer();
-                const pdfDoc = await pdfjsLib.getDocument({ data: ab }).promise;
-                let pageNum = 1;
-                const renderPage = async (num) => {
-                  const page = await pdfDoc.getPage(num);
-                  const viewport = page.getViewport({ scale: 1.4 });
-                  canvas.height = viewport.height;
-                  canvas.width = viewport.width;
-                  await page.render({ canvasContext: ctx, viewport }).promise;
-                  pageInfo.textContent = `第 ${num} / ${pdfDoc.numPages} 頁`;
-                  prevBtn.disabled = num <= 1;
-                  nextBtn.disabled = num >= pdfDoc.numPages;
-                };
-                prevBtn.addEventListener('click', () => { if (pageNum > 1) { pageNum--; renderPage(pageNum); } });
-                nextBtn.addEventListener('click', () => { if (pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); } });
-                await renderPage(pageNum);
-              } catch (err) {
-                pageInfo.textContent = '⚠️ 預覽載入失敗，請點右上角「新視窗開啟」或「下載」';
-                prevBtn.disabled = true;
-                nextBtn.disabled = true;
+                fb.textContent = `再試一次！正確答案是「${w.zh}」`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
               }
-            })();
-          }
             });
             optsEl.appendChild(b);
           });
           box.appendChild(card);
         });
+      } else if (vocabMode === 'srs') {
+        if (!state.srs) state.srs = {};
+        const now = Date.now();
+        const dueList = u.vocab.filter(w => {
+          const s = state.srs[w.en];
+          return !s || (!s.mastered && (!s.nextAt || s.nextAt <= now));
+        }).sort((a, b) => (state.srs[a.en]?.nextAt ?? 0) - (state.srs[b.en]?.nextAt ?? 0));
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600 mb-4 px-1';
+        topBar.innerHTML = `<span>今日剩餘待複習：<b class="text-indigo-900">${dueList.length}</b> 字</span><span class="text-slate-500">排程：1分 / 5分 / 1天 / 3天 / 7天 / 14天</span>`;
+        box.appendChild(topBar);
+
+        if (dueList.length === 0) {
+          const doneBox = document.createElement('div');
+          doneBox.className = 'text-center py-12 px-6 rounded-3xl bg-emerald-50 border-2 border-emerald-200 space-y-3';
+          doneBox.innerHTML = `<div class="text-5xl">🎉</div><div class="font-black text-xl text-emerald-800">本主題目前沒有待複習單字！</div><div class="text-xs sm:text-sm text-emerald-700">所有單字都已排入記憶曲線，稍後到期會自動出現，或點下方按鈕重新複習全部單字。</div><button type="button" id="btn-srs-reset-all" class="mt-2 px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold btn-candy">🔄 重新複習本主題全部單字</button>`;
+          doneBox.querySelector('#btn-srs-reset-all').addEventListener('click', () => {
+            u.vocab.forEach(w => { delete state.srs[w.en]; });
+            saveState();
+            renderStage();
+          });
+          box.appendChild(doneBox);
+        } else {
+          const w = dueList[0];
+          const cardWrap = document.createElement('div');
+          cardWrap.className = 'max-w-2xl mx-auto space-y-4';
+          cardWrap.innerHTML = `
+            <div class="flip-wrap h-64 sm:h-72 cursor-pointer">
+              <div class="flip-inner" id="srs-active-flip">
+                <div class="flip-front rounded-3xl bg-white border-2 border-indigo-100 shadow-sm p-6 flex flex-col items-center justify-center text-center gap-2">
+                  <div class="flex items-center justify-center gap-3">
+                    <span class="font-cute font-black text-3xl sm:text-4xl text-slate-900 tracking-tight">${w.en}</span>
+                    <button type="button" id="btn-srs-say" class="w-10 h-10 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center text-lg border border-sky-100 btn-candy">🔊</button>
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-500">${w.pos || ''} · <span class="text-indigo-600">${w.lv || '中級'}</span></div>
+                  <div class="text-xs text-slate-400 font-medium mt-4">點擊卡片顯示中文與釋義</div>
+                </div>
+                <div class="flip-back rounded-3xl bg-slate-900 border-2 border-indigo-400 shadow-lg p-6 flex flex-col items-center justify-center text-center gap-2">
+                  <div class="font-black text-2xl sm:text-3xl text-amber-300">${w.zh}</div>
+                  <div class="text-sm font-bold text-slate-300 mt-1">${w.en} <span class="text-slate-400 font-normal">(${w.pos || ''})</span></div>
+                  <div class="text-xs text-slate-400 mt-3">點擊卡片翻回正面 · 請在下方選擇記憶熟練度</div>
+                </div>
+              </div>
+            </div>
+            <div id="srs-rating-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>`;
+
+          const flipEl = cardWrap.querySelector('#srs-active-flip');
+          cardWrap.querySelector('.flip-wrap').addEventListener('click', e => {
+            if (e.target.closest('button')) return;
+            flipEl.classList.toggle('is-flipped');
+          });
+          cardWrap.querySelector('#btn-srs-say').addEventListener('click', e => {
+            e.stopPropagation();
+            speak(w.en);
+          });
+
+          const btnGrid = cardWrap.querySelector('#srs-rating-grid');
+          SRS_INTERVALS.forEach(iv => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `py-3.5 px-3 rounded-2xl bg-gradient-to-b ${iv.cls} text-white shadow-md btn-candy flex flex-col items-center justify-center`;
+            b.innerHTML = `<span class="font-black text-sm sm:text-base leading-tight">${iv.label}</span><span class="text-[11px] font-bold opacity-90 mt-0.5">${iv.sub}</span>`;
+            b.addEventListener('click', () => {
+              const targetTs = Date.now() + iv.ms;
+              const td = new Date(targetTs);
+              const dueDate = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
+              state.srs[w.en] = { mastered: iv.label === '熟記', label: iv.label, nextAt: targetTs, dueDate };
+              state.coins += 1;
+              if (!doneArr.includes(w.en)) doneArr.push(w.en);
+              saveState();
+              showToast(`「${w.en}」已排入 ${iv.ms >= 86400000 ? dueDate + ' (' + iv.sub + ')' : iv.sub} 複習！`, '📅');
+              renderStage();
+            });
+            btnGrid.appendChild(b);
+          });
+          box.appendChild(cardWrap);
+        }
+
+        // 顯示「已排程的未來複習日期預覽」
+        const scheduled = u.vocab.filter(w => state.srs[w.en] && state.srs[w.en].nextAt > now && state.srs[w.en].dueDate);
+        if (scheduled.length > 0) {
+          const byDate = {};
+          scheduled.forEach(w => {
+            const dKey = state.srs[w.en].dueDate;
+            if (!byDate[dKey]) byDate[dKey] = [];
+            byDate[dKey].push(`${w.en}（${state.srs[w.en].label}）`);
+          });
+          const schedBox = document.createElement('div');
+          schedBox.className = 'max-w-2xl mx-auto mt-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2';
+          schedBox.innerHTML = `<div class="text-xs font-black text-indigo-800">📅 即將複習排程（到期當日會自動匯入待複習清單）</div>` +
+            Object.keys(byDate).sort().map(dk => `<div class="text-xs text-slate-700"><span class="font-bold text-indigo-700">${dk}</span>：${byDate[dk].join('、')}</div>`).join('');
+          box.appendChild(schedBox);
+        }
       } else {
         u.vocab.forEach(w => {
           const card = document.createElement('div');
@@ -2530,8 +2615,8 @@ document.addEventListener('DOMContentLoaded', () => {
       txt.textContent = '尚未選擇檔案（可只選 PDF、只選音檔，或兩者一起匯入到同一資料夾）';
       return;
     }
-    const targetFolder = ov || (pdfs[0] ? detectFolderName(pdfs[0].name) : detectFolderName(audios[0].name));
-    txt.textContent = `已選：📄 ${pdfs.length} 個 PDF、🎧 ${audios.length} 個音檔 → 將一起匯入「${targetFolder}」`;
+    const targetFolder = ov || detectFolderName((pdfs[0] || audios[0]).name);
+    txt.textContent = `已選：📄 ${pdfs.length} 個 PDF、🎧 ${audios.length} 個音檔 → 將匯入「${targetFolder}」`;
   };
   document.getElementById('library-pdf-input').addEventListener('change', updateLibPreview);
   document.getElementById('library-audio-input').addEventListener('change', updateLibPreview);
@@ -2549,20 +2634,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return showToast('請先選擇 PDF 或音檔喔！', '⚠️');
     }
     const ov = document.getElementById('library-folder-override').value.trim();
-    const targetFolder = ov || (pdfs[0] ? detectFolderName(pdfs[0].name) : detectFolderName(audios[0].name));
+    const targetFolder = ov || detectFolderName((pdfs[0] || audios[0]).name);
+    ensureLibQueueState();
     for (const f of pdfs) {
       await saveLibFile({ id: 'gi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: f.name, folder: targetFolder, kind: 'pdf', blob: f });
     }
     for (const f of audios) {
       await saveLibFile({ id: 'gi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: f.name, folder: targetFolder, kind: 'audio', blob: f });
     }
+    if (!state.libQueue.current) state.libQueue.current = targetFolder;
+    else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
     pdfInput.value = '';
     audioInput.value = '';
     document.getElementById('library-folder-override').value = '';
     updateLibPreview();
-    ensureLibQueueState();
-    if (!state.libQueue.current) state.libQueue.current = targetFolder;
-    else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
     saveState();
     showToast(`成功匯入 ${pdfs.length} 個 PDF 與 ${audios.length} 個音檔到「${targetFolder}」！`, '📚');
     renderLibrary();
