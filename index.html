@@ -474,8 +474,48 @@ document.addEventListener('DOMContentLoaded', () => {
       readingTitle: 'Preparing for GEPT Intermediate',
       story: 'Acquiring strong academic vocabulary is essential for passing the GEPT Intermediate exam. By adopting an effective approach and maintaining a positive attitude, students can accomplish their goals within four months. Adequate daily practice helps learners adapt to complex reading passages and accurate listening comprehension.',
       questions: [
-        { q: 'What is essential for passing the GEPT Intermediate exam according to the passage?', options: ['Acquiring strong academic vocabulary', 'Skipping daily practice', 'Memorizing only one word a week'], ans: 'Acquiring strong academic vocabulary' },
-        { q: 'How long does the study plan take?', options: ['Two weeks', 'Four months', 'One year'], ans: 'Four months' }
+        {
+          q: 'What is essential for passing the GEPT Intermediate exam according to the passage?',
+          options: [
+            '(A) Acquiring strong academic vocabulary and practicing consistently every day.',
+            '(B) Skipping daily reading practice and focusing only on spelling drills.',
+            '(C) Memorizing only one single vocabulary word per week without context.',
+            '(D) Avoiding complex reading passages until the morning of the exam.'
+          ],
+          ans: '(A) Acquiring strong academic vocabulary and practicing consistently every day.'
+        },
+        {
+          q: 'How long does the recommended study plan take to accomplish the goal?',
+          options: [
+            '(A) Roughly two weeks of intensive cramming before the test.',
+            '(B) Approximately four months of steady and structured daily practice.',
+            '(C) At least one full year of studying in an overseas institute.',
+            '(D) Less than one month if learners skip all listening exercises.'
+          ],
+          ans: '(B) Approximately four months of steady and structured daily practice.'
+        }
+      ],
+      listening: [
+        {
+          q: 'According to the speaker, what helps learners adapt to complex reading passages?',
+          options: [
+            '(A) Adequate daily practice combined with a positive learning attitude.',
+            '(B) Ignoring unfamiliar words whenever they appear in academic texts.',
+            '(C) Taking fewer notes and relying solely on lucky guessing during tests.',
+            '(D) Studying only once a week for several hours without taking breaks.'
+          ],
+          ans: '(A) Adequate daily practice combined with a positive learning attitude.'
+        },
+        {
+          q: 'What is the main purpose of the four-month study plan described in the talk?',
+          options: [
+            '(A) To help students prepare effectively and pass the GEPT Intermediate exam.',
+            '(B) To teach young children how to memorize basic animal and color names.',
+            '(C) To encourage learners to travel abroad before taking any language test.',
+            '(D) To explain why academic vocabulary is rarely used in modern English.'
+          ],
+          ans: '(A) To help students prepare effectively and pass the GEPT Intermediate exam.'
+        }
       ]
     },
     t_society: {
@@ -1691,25 +1731,28 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (currentStage === 'reading') {
       box.innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h4 class="font-black text-emerald-800">📰 ${u.readingTitle || '中級閱讀挑戰'}</h4>
+          <h4 class="font-black text-emerald-800">📰 ${u.readingTitle || '中級閱讀挑戰（四選一）'}</h4>
           <div class="flex flex-wrap gap-1.5">
             <a href="https://linguapress.com/intermediate/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 text-xs font-bold">Linguapress 中級閱讀 ↗</a>
             <a href="https://test-english.com/reading/b1/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold">Test-English B1 閱讀 ↗</a>
             <button type="button" id="btn-read-st" class="px-3.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold btn-candy">🔊 朗讀文章</button>
+            <button type="button" id="btn-read-stop" class="px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold btn-candy">⏹️ 停止</button>
           </div>
         </div>
         <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-sm font-medium text-slate-700 leading-relaxed mb-4">${u.story || ''}</div>`;
       const rs = box.querySelector('#btn-read-st');
+      const rStop = box.querySelector('#btn-read-stop');
       if (rs) rs.addEventListener('click', () => speak(u.story || ''));
+      if (rStop) rStop.addEventListener('click', () => stopSpeech());
       (u.questions || []).forEach((rq, i) => {
         const card = document.createElement('div');
         card.className = 'mb-3 p-4 rounded-2xl bg-white border border-emerald-100';
-        card.innerHTML = `<div class="font-bold text-sm mb-2">${i + 1}. ${rq.q}</div><div class="opts flex flex-wrap gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+        card.innerHTML = `<div class="font-bold text-sm text-slate-800 mb-2">${i + 1}. ${rq.q}</div><div class="opts flex flex-col gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
         const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
         rq.options.forEach(o => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'px-4 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold btn-candy';
+          b.className = 'w-full text-left px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-950 btn-candy';
           b.textContent = o;
           b.addEventListener('click', () => {
             fb.classList.remove('hidden');
@@ -1717,7 +1760,7 @@ document.addEventListener('DOMContentLoaded', () => {
               state.coins += 2; saveState();
               fb.textContent = '🎉 答對了！+2 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
             } else {
-              fb.textContent = '再讀一次文章找關鍵字喔！'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+              fb.textContent = `再讀一次文章找關鍵字喔！正確答案是：${rq.ans}`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
             }
           });
           optsEl.appendChild(b);
@@ -1725,23 +1768,55 @@ document.addEventListener('DOMContentLoaded', () => {
         box.appendChild(card);
       });
     } else if (currentStage === 'listening') {
+      const listeningQs = (Array.isArray(u.listening) && u.listening.length > 0)
+        ? u.listening
+        : (u.questions || []);
       box.innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-          <h4 class="font-black text-cyan-800">🎧 中級聽力挑戰</h4>
+          <h4 class="font-black text-cyan-800">🎧 中級聽力挑戰（英檢四選一題型）</h4>
           <div class="flex flex-wrap gap-1.5">
             <a href="https://test-english.com/listening/b1/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold">Test-English B1 聽力 ↗</a>
             <a href="https://linguapress.com/intermediate/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 text-xs font-bold">Linguapress 音檔閱讀 ↗</a>
           </div>
         </div>
-        <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 space-y-3">
+        <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 space-y-3 mb-4">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-ls-play" class="px-4 py-2 rounded-full bg-cyan-600 text-white text-xs font-bold btn-candy">🔊 播放聽力短文</button>
+            <button type="button" id="btn-ls-pause" class="px-3 py-2 rounded-full bg-amber-100 text-amber-800 text-xs font-bold btn-candy">⏸️ 暫停</button>
+            <button type="button" id="btn-ls-resume" class="px-3 py-2 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold btn-candy">▶️ 繼續</button>
+            <button type="button" id="btn-ls-stop" class="px-3 py-2 rounded-full bg-slate-200 text-slate-700 text-xs font-bold btn-candy">⏹️ 停止</button>
             <button type="button" id="btn-ls-toggle" class="px-3.5 py-2 rounded-full bg-white text-cyan-700 border border-cyan-200 text-xs font-bold btn-candy">👀 看逐字稿</button>
           </div>
-          <div id="ls-script" class="hidden p-3 rounded-xl bg-white border border-cyan-100 text-xs font-medium text-slate-700 leading-relaxed">${u.story || ''}</div>
+          <div id="ls-script" class="hidden p-3 rounded-xl bg-white border border-cyan-100 text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">${u.story || ''}</div>
         </div>`;
       box.querySelector('#btn-ls-play').addEventListener('click', () => speak(u.story || ''));
+      box.querySelector('#btn-ls-pause').addEventListener('click', () => { try { if ('speechSynthesis' in window) window.speechSynthesis.pause(); } catch (e) {} });
+      box.querySelector('#btn-ls-resume').addEventListener('click', () => { try { if ('speechSynthesis' in window) window.speechSynthesis.resume(); } catch (e) {} });
+      box.querySelector('#btn-ls-stop').addEventListener('click', () => stopSpeech());
       box.querySelector('#btn-ls-toggle').addEventListener('click', () => box.querySelector('#ls-script').classList.toggle('hidden'));
+      listeningQs.forEach((lq, i) => {
+        const card = document.createElement('div');
+        card.className = 'mb-3 p-4 rounded-2xl bg-white border border-cyan-100';
+        card.innerHTML = `<div class="font-bold text-sm text-slate-800 mb-2">${i + 1}. ${lq.q}</div><div class="opts flex flex-col gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+        const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+        lq.options.forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full text-left px-4 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-xs sm:text-sm font-bold text-cyan-950 btn-candy';
+          b.textContent = o;
+          b.addEventListener('click', () => {
+            fb.classList.remove('hidden');
+            if (o === lq.ans) {
+              state.coins += 2; saveState();
+              fb.textContent = '🎉 答對了！+2 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+            } else {
+              fb.textContent = `再聽一次看看喔！正確答案是：${lq.ans}`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+            }
+          });
+          optsEl.appendChild(b);
+        });
+        box.appendChild(card);
+      });
     } else {
       box.innerHTML = `<h4 class="font-black text-amber-800 mb-3">👾 錯題小怪獸復仇區</h4>`;
       if (!state.mistakes || state.mistakes.length === 0) {
