@@ -137,7 +137,6 @@
   <!-- Desktop Nav -->
   <nav class="max-w-5xl mx-auto px-3 sm:px-6 mt-4 hidden md:flex items-center gap-2">
     <button data-tab="home" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-indigo-600 text-white">🏰 今日挑戰</button>
-    <button data-tab="library" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">📚 故事書庫</button>
     <button data-tab="plan" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🗺️ 4個月計畫</button>
     <button data-tab="resources" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🌐 免費資源庫</button>
     <button data-tab="rewards" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🎁 金幣兌換</button>
@@ -227,75 +226,6 @@
 
         <div id="stage-content" class="pt-4 border-t-2 border-dashed border-indigo-100"></div>
       </div>
-
-      <!-- 當週書櫃學習區 -->
-      <div id="home-library-card" class="glass-card rounded-3xl p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="font-black text-base sm:text-lg text-indigo-800 flex items-center gap-2">
-              <span>📚</span> 當週書櫃學習
-              <span id="home-lib-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">槽位 0/2</span>
-            </h3>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">從故事書庫匯入的單字會自動分成七天（週一～週日），完成後可切換至下週書櫃！</p>
-          </div>
-          <button id="btn-home-goto-lib" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-xs font-black btn-candy">📂 管理書櫃 (最多2本)</button>
-        </div>
-        <div id="home-lib-body" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- TAB: STORY LIBRARY -->
-    <section id="tab-library" class="hidden space-y-5">
-      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-black text-xl text-indigo-800 flex items-center gap-2"><span>📚</span> 故事書庫（課外書 PDF 與音檔匯入區）</h2>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">可匯入英文小說、分級讀本 PDF 與 MP3/M4A 音檔，系統會自動建立資料夾並保存在本機。</p>
-          </div>
-          <button id="btn-toggle-import" type="button" class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm btn-candy">+ 匯入新課外書</button>
-        </div>
-
-        <div id="import-panel" class="p-4 rounded-2xl bg-amber-50/80 border-2 border-dashed border-amber-300 space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-amber-800 mb-1">1. 選擇 PDF 課外書</label>
-              <input id="library-pdf-input" type="file" multiple accept=".pdf,application/pdf" class="w-full text-xs bg-white p-2 rounded-xl border border-amber-200 cursor-pointer">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-amber-800 mb-1">2. 選擇 MP3/M4A 音檔</label>
-              <input id="library-audio-input" type="file" multiple accept="audio/*" class="w-full text-xs bg-white p-2 rounded-xl border border-amber-200 cursor-pointer">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-amber-800 mb-1">3. 指定書櫃資料夾名稱（可留空）</label>
-              <input id="library-folder-override" type="text" placeholder="留空＝自動以檔名命名" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm outline-none focus:border-amber-500">
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="import-preview-text" class="text-xs font-bold text-slate-600">尚未選擇檔案（可只選 PDF、只選音檔，或兩者一起匯入到同一資料夾）</span>
-            <div class="flex gap-2">
-              <button id="btn-cancel-import" type="button" class="px-4 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-200 text-xs font-bold">收起</button>
-              <button id="btn-confirm-import" type="button" class="px-5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black btn-candy">✨ 匯入到同一資料夾</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="library-folders" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-      </div>
-
-      <div id="library-viewer" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-indigo-100 pb-3">
-          <div>
-            <h3 id="viewer-folder-title" class="font-black text-lg text-indigo-800">📁 書櫃資料夾</h3>
-            <p class="text-xs text-slate-500 font-bold mt-0.5">點擊下方檔案即可播放音檔或開啟 PDF 閱讀</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-viewer-done" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs btn-candy">✅ 讀完領獎勵 (+2🪙)</button>
-            <button id="btn-close-viewer" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">關閉</button>
-          </div>
-        </div>
-        <div id="viewer-audio-list" class="space-y-2.5"></div>
-        <div id="viewer-pdf-list" class="space-y-3"></div>
-      </div>
     </section>
 
     <!-- TAB: 4-MONTH PLAN -->
@@ -382,18 +312,12 @@
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
     <div class="glass-card rounded-3xl flex justify-around py-2 px-1">
       <button data-tab="home" class="nav-m-btn flex flex-col items-center px-2 py-1 text-indigo-600 font-bold text-[11px]"><span class="text-lg">🏰</span>挑戰</button>
-      <button data-tab="library" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">📚</span>書庫</button>
       <button data-tab="plan" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🗺️</span>計畫</button>
       <button data-tab="resources" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🌐</span>資源</button>
       <button data-tab="rewards" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🎁</span>兌換</button>
       <button data-tab="backup" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">💾</span>備份</button>
     </div>
   </nav>
-
-  <!-- Floating Back to Top Button -->
-  <button id="btn-float-top" type="button" title="返回最上方" class="fixed right-4 bottom-20 md:bottom-6 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white shadow-xl flex items-center justify-center text-lg font-black btn-candy border-2 border-white">
-    ⬆️
-  </button>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -584,8 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
       dailyLog: {},
       missionSet: 1,
       missionDone: {},
-      libQueue: { current: null, next: null },
-      libraryRewarded: {},
       rewards: DEFAULT_REWARDS.map(r => ({ ...r }))
     };
   }
@@ -605,8 +527,6 @@ document.addEventListener('DOMContentLoaded', () => {
           dailyLog: p.dailyLog || {},
           missionSet: typeof p.missionSet === 'number' ? p.missionSet : 1,
           missionDone: p.missionDone || {},
-          libQueue: p.libQueue || { current: null, next: null },
-          libraryRewarded: p.libraryRewarded || {},
           rewards: Array.isArray(p.rewards) ? p.rewards : DEFAULT_REWARDS.map(r => ({ ...r }))
         };
       }
@@ -776,7 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function switchTab(tab) {
     stopSpeech();
-    ['home', 'library', 'plan', 'resources', 'rewards', 'backup'].forEach(id => {
+    ['home', 'plan', 'resources', 'rewards', 'backup'].forEach(id => {
       const el = document.getElementById(`tab-${id}`);
       if (el) el.classList.toggle('hidden', id !== tab);
     });
@@ -788,8 +708,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const isAct = btn.dataset.tab === tab;
       btn.className = `nav-m-btn flex flex-col items-center px-2 py-1 font-bold text-[11px] ${isAct ? 'text-indigo-600' : 'text-slate-500'}`;
     });
-    if (tab === 'home') renderHomeLibraryCard();
-    if (tab === 'library') renderLibrary();
     if (tab === 'plan') renderPlan();
     if (tab === 'rewards') renderRewards();
   }
@@ -835,7 +753,6 @@ document.addEventListener('DOMContentLoaded', () => {
       [
         { id: 'cards', label: `🃏 翻翻卡 (${doneArr.length}/${u.vocab.length})`, cls: 'bg-indigo-600 text-white' },
         { id: 'quiz', label: '📝 單字測驗', cls: 'bg-emerald-500 text-white' },
-        { id: 'mixed_quiz', label: '🎯 綜合測驗 (四選一)', cls: 'bg-amber-500 text-white' },
         { id: 'spell', label: '✍️ 拼字挑戰', cls: 'bg-blue-500 text-white' },
         { id: 'srs', label: '🧠 智慧翻卡', cls: 'bg-slate-900 text-white' }
       ].forEach(m => {
@@ -904,75 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 state.coins += 1; saveState();
                 fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
               } else {
-                fb.textContent = '再試一次！答案不正確，請重新選擇。'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
-              }
-            });
-            optsEl.appendChild(b);
-          });
-          box.appendChild(card);
-        });
-      } else if (vocabMode === 'mixed_quiz') {
-        const letters = ['(A)', '(B)', '(C)', '(D)'];
-        const quizList = [];
-        u.vocab.forEach((w, i) => {
-          const others = u.vocab.filter((_, idx) => idx !== i).sort(() => 0.5 - Math.random()).slice(0, 3);
-          const mode = i % 3;
-          if (mode === 0) {
-            quizList.push({
-              type: '英翻中',
-              badgeCls: 'bg-sky-100 text-sky-700',
-              q: `Which Chinese meaning best matches "${w.en}" (${w.pos || ''})?`,
-              say: w.en,
-              options: [w.zh, ...others.map(o => o.zh)].sort(() => 0.5 - Math.random()),
-              ans: w.zh
-            });
-          } else if (mode === 1) {
-            quizList.push({
-              type: '中翻英',
-              badgeCls: 'bg-indigo-100 text-indigo-700',
-              q: `Which English word means 「${w.zh}」?`,
-              say: w.en,
-              options: [w.en, ...others.map(o => o.en)].sort(() => 0.5 - Math.random()),
-              ans: w.en
-            });
-          } else {
-            quizList.push({
-              type: '句子填空',
-              badgeCls: 'bg-amber-100 text-amber-800',
-              q: `In a GEPT Intermediate reading, the word ______ (${w.zh}) is frequently used to express a key idea.`,
-              say: w.en,
-              options: [w.en, ...others.map(o => o.en)].sort(() => 0.5 - Math.random()),
-              ans: w.en
-            });
-          }
-        });
-        quizList.forEach((qz, qi) => {
-          const card = document.createElement('div');
-          card.className = 'mb-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${qz.badgeCls}">${qz.type}</span>
-                <span class="font-bold text-sm text-slate-800">${qi + 1}. ${qz.q}</span>
-              </div>
-              <button type="button" class="play-q px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-bold btn-candy">🔊 發音</button>
-            </div>
-            <div class="opts grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-            <div class="fb text-xs font-bold mt-2 hidden"></div>`;
-          card.querySelector('.play-q').addEventListener('click', () => speak(qz.say));
-          const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
-          qz.options.forEach((o, oi) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'w-full text-left px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 text-xs sm:text-sm font-bold text-slate-800 btn-candy';
-            b.textContent = `${letters[oi] || ''} ${o}`;
-            b.addEventListener('click', () => {
-              fb.classList.remove('hidden');
-              if (o === qz.ans) {
-                state.coins += 1; saveState();
-                fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
-              } else {
-                fb.textContent = '再試一次！答案不正確，請重新選擇。'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+                fb.textContent = `再試一次！正確答案是「${w.zh}」`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
               }
             });
             optsEl.appendChild(b);
@@ -1076,7 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
         u.vocab.forEach(w => {
           const card = document.createElement('div');
           card.className = 'mb-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200';
-          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-blue-900">${w.zh}（${w.en.length} 個字母）</span><button type="button" class="play-w px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button></div><div class="flex gap-2"><input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="latin" data-lpignore="true" data-form-type="other" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-blue-200 bg-white text-sm font-bold outline-none"><button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold btn-candy">送出</button></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-blue-900">${w.zh}（${w.en.length} 個字母）</span><button type="button" class="play-w px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button></div><div class="flex gap-2"><input type="text" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-blue-200 bg-white text-sm font-bold outline-none"><button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold btn-candy">送出</button></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
           card.querySelector('.play-w').addEventListener('click', () => speak(w.en));
           const inp = card.querySelector('.sp-in'), fb = card.querySelector('.fb');
           card.querySelector('.sp-btn').addEventListener('click', () => {
@@ -1250,222 +1099,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ==================== STORY LIBRARY (IndexedDB) ====================
-  const LIB_DB_NAME = 'gept_intermediate_lib_db';
-  const LIB_STORE_NAME = 'files';
-  let activeFolderName = null;
-  let activeBlobUrls = [];
-
-  function ensureLibQueueState() {
-    if (!state.libQueue) state.libQueue = { current: null, next: null };
-    if (!state.libraryRewarded) state.libraryRewarded = {};
-  }
-
-  function openLibDb() {
-    return new Promise((res, rej) => {
-      const r = indexedDB.open(LIB_DB_NAME, 1);
-      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(LIB_STORE_NAME)) r.result.createObjectStore(LIB_STORE_NAME, { keyPath: 'id' }); };
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-  }
-  async function saveLibFile(rec) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).put(rec); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
-  async function getAllLibFiles() { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readonly'); const rq = tx.objectStore(LIB_STORE_NAME).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); }); }
-  async function deleteLibFile(id) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
-
-  function detectFolderName(fileName) {
-    let base = String(fileName || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b(chapter|ch|track|part|vol|book|cd)\s*\d+\b/gi, '').replace(/^\d+\s*/, '').replace(/\s+/g, ' ').trim();
-    return base || '未分類課外書';
-  }
-
-  function revokeActiveBlobUrls() {
-    activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
-    activeBlobUrls = [];
-  }
-
-  async function deleteEntireFolder(folderName) {
-    ensureLibQueueState();
-    try {
-      const files = await getAllLibFiles();
-      for (const f of files) {
-        if (f.folder === folderName) await deleteLibFile(f.id);
-      }
-    } catch (e) {}
-    if (state.libQueue.current === folderName) {
-      state.libQueue.current = state.libQueue.next || null;
-      state.libQueue.next = null;
-    } else if (state.libQueue.next === folderName) {
-      state.libQueue.next = null;
-    }
-    saveState();
-    showToast(`已刪除書櫃「${folderName}」`, '🗑️');
-    renderLibrary();
-    renderHomeLibraryCard();
-  }
-
-  function renderHomeLibraryCard() {
-    ensureLibQueueState();
-    const badge = document.getElementById('home-lib-badge');
-    const body = document.getElementById('home-lib-body');
-    if (!badge || !body) return;
-    const cur = state.libQueue.current;
-    const nxt = state.libQueue.next;
-    const countSlots = (cur ? 1 : 0) + (nxt ? 1 : 0);
-    badge.textContent = cur ? `當週：${cur.slice(0, 14)} (${countSlots}/2)` : `槽位 ${countSlots}/2`;
-
-    if (!cur) {
-      body.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center text-xs sm:text-sm font-bold text-slate-600">目前沒有「當週書櫃」。請點右上角「📂 管理書櫃」匯入課外書並設為當週書櫃！</div>`;
-      return;
-    }
-
-    body.innerHTML = `
-      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800">
-        <span>📌 當週書櫃：${cur}${nxt ? `　｜　⏭️ 下週：${nxt}` : ''}</span>
-        <div class="flex gap-2">
-          <button type="button" id="btn-home-open-lib" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold btn-candy">📂 開啟閱讀</button>
-          <button type="button" id="btn-home-del-lib" class="px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold btn-candy">🗑️ 刪除當週</button>
-        </div>
-      </div>`;
-    body.querySelector('#btn-home-open-lib').addEventListener('click', () => switchTab('library'));
-    body.querySelector('#btn-home-del-lib').addEventListener('click', () => deleteEntireFolder(cur));
-  }
-
-  async function renderLibrary() {
-    ensureLibQueueState();
-    const grid = document.getElementById('library-folders');
-    if (!grid) return;
-    grid.innerHTML = '';
-    let files = [];
-    try { files = await getAllLibFiles(); } catch (e) {}
-    const groups = {};
-    files.forEach(f => { if (!groups[f.folder]) groups[f.folder] = []; groups[f.folder].push(f); });
-    const names = Object.keys(groups).sort();
-    if (names.length === 0) {
-      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 text-center py-6 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-xs font-bold text-slate-500">尚未匯入課外書，請在上方選擇 PDF 或音檔並點擊「✨ 匯入到同一資料夾」！</div>`;
-      return;
-    }
-    names.forEach(folderName => {
-      const list = groups[folderName];
-      const isCur = state.libQueue.current === folderName;
-      const isNxt = state.libQueue.next === folderName;
-      const pdfCount = list.filter(f => f.kind === 'pdf').length;
-      const audioCount = list.filter(f => f.kind === 'audio').length;
-      const card = document.createElement('div');
-      card.className = `p-4 rounded-2xl bg-slate-50 border-2 ${isCur ? 'border-amber-500' : 'border-slate-200'} space-y-2`;
-      card.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <span class="font-black text-slate-900 text-sm truncate">📁 ${folderName}</span>
-          <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 shrink-0">${isCur ? '📌 當週' : isNxt ? '⏭️ 下週' : `PDF ${pdfCount} / 音檔 ${audioCount}`}</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" class="b-open px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold">📂 開啟</button>
-          <button type="button" class="b-cur px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-bold">設為當週</button>
-          <button type="button" class="b-nxt px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-bold">設為下週</button>
-          <button type="button" class="b-del ml-auto px-2.5 py-1 rounded-lg bg-rose-100 text-rose-600 text-[10px] font-bold">🗑️ 刪除</button>
-        </div>`;
-      const openThisFolder = () => {
-        activeFolderName = folderName;
-        revokeActiveBlobUrls();
-        const viewer = document.getElementById('library-viewer');
-        viewer.classList.remove('hidden');
-        document.getElementById('viewer-folder-title').textContent = `📁 ${folderName}`;
-        const doneBtn = document.getElementById('btn-viewer-done');
-        const alreadyDone = state.libraryRewarded && state.libraryRewarded[folderName];
-        doneBtn.textContent = alreadyDone ? '✅ 已領取獎勵' : '✅ 讀完領獎勵 (+2🪙)';
-        doneBtn.disabled = !!alreadyDone;
-        const aEl = document.getElementById('viewer-audio-list');
-        const pEl = document.getElementById('viewer-pdf-list');
-        aEl.innerHTML = ''; pEl.innerHTML = '';
-        list.sort((a, b) => a.name.localeCompare(b.name)).forEach(f => {
-          const url = URL.createObjectURL(f.blob);
-          activeBlobUrls.push(url);
-          const row = document.createElement('div');
-          row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
-          if (f.kind === 'audio') {
-            row.innerHTML = `<div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-800 truncate">🎧 ${f.name}</span><button type="button" class="d text-xs text-rose-500">🗑️</button></div><audio controls class="w-full h-9" src="${url}"></audio>`;
-            aEl.appendChild(row);
-          } else {
-            row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-slate-700 text-[11px] font-bold border border-slate-200">新視窗開啟</a><a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">下載</a><button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><iframe src="${url}" class="w-full h-[420px] rounded-xl border border-slate-200 bg-white"></iframe>`;
-            pEl.appendChild(row);
-          }
-          row.querySelector('.d').addEventListener('click', async () => {
-            await deleteLibFile(f.id);
-            showToast(`已刪除「${f.name}」`, '🗑️');
-            renderLibrary();
-          });
-        });
-      };
-      card.querySelector('.b-open').addEventListener('click', openThisFolder);
-      card.querySelector('.b-cur').addEventListener('click', () => {
-        if (state.libQueue.next === folderName) state.libQueue.next = null;
-        state.libQueue.current = folderName;
-        saveState();
-        showToast(`已將「${folderName}」設為當週書櫃！`, '📌');
-        renderLibrary(); renderHomeLibraryCard();
-      });
-      card.querySelector('.b-nxt').addEventListener('click', () => {
-        if (state.libQueue.current === folderName) state.libQueue.current = null;
-        state.libQueue.next = folderName;
-        saveState();
-        showToast(`已將「${folderName}」排入下週書櫃！`, '⏭️');
-        renderLibrary(); renderHomeLibraryCard();
-      });
-      card.querySelector('.b-del').addEventListener('click', () => deleteEntireFolder(folderName));
-      grid.appendChild(card);
-    });
-  }
-
   // Events
-  document.getElementById('btn-home-goto-lib').addEventListener('click', () => switchTab('library'));
-  document.getElementById('btn-toggle-import').addEventListener('click', () => document.getElementById('import-panel').classList.toggle('hidden'));
-  document.getElementById('btn-cancel-import').addEventListener('click', () => document.getElementById('import-panel').classList.add('hidden'));
-  const updateLibPreview = () => {
-    const pdfs = Array.from(document.getElementById('library-pdf-input').files || []);
-    const audios = Array.from(document.getElementById('library-audio-input').files || []);
-    const ov = document.getElementById('library-folder-override').value.trim();
-    const txt = document.getElementById('import-preview-text');
-    if (!pdfs.length && !audios.length) {
-      txt.textContent = '尚未選擇檔案（可只選 PDF、只選音檔，或兩者一起匯入到同一資料夾）';
-      return;
-    }
-    const targetFolder = ov || detectFolderName((pdfs[0] || audios[0]).name);
-    txt.textContent = `已選：📄 ${pdfs.length} 個 PDF、🎧 ${audios.length} 個音檔 → 將匯入「${targetFolder}」`;
-  };
-  document.getElementById('library-pdf-input').addEventListener('change', updateLibPreview);
-  document.getElementById('library-audio-input').addEventListener('change', updateLibPreview);
-  document.getElementById('library-folder-override').addEventListener('input', updateLibPreview);
-  document.getElementById('btn-confirm-import').addEventListener('click', async () => {
-    const pdfInput = document.getElementById('library-pdf-input');
-    const audioInput = document.getElementById('library-audio-input');
-    const pdfs = Array.from(pdfInput.files || []);
-    const audios = Array.from(audioInput.files || []);
-    if (!pdfs.length && !audios.length) return showToast('請先選擇 PDF 或音檔喔！', '⚠️');
-    const ov = document.getElementById('library-folder-override').value.trim();
-    const targetFolder = ov || detectFolderName((pdfs[0] || audios[0]).name);
-    ensureLibQueueState();
-    for (const f of pdfs) {
-      await saveLibFile({ id: 'gi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: f.name, folder: targetFolder, kind: 'pdf', blob: f });
-    }
-    for (const f of audios) {
-      await saveLibFile({ id: 'gi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: f.name, folder: targetFolder, kind: 'audio', blob: f });
-    }
-    if (!state.libQueue.current) state.libQueue.current = targetFolder;
-    else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
-    pdfInput.value = ''; audioInput.value = ''; document.getElementById('library-folder-override').value = '';
-    updateLibPreview(); saveState();
-    showToast(`成功匯入 ${pdfs.length} 個 PDF 與 ${audios.length} 個音檔到「${targetFolder}」！`, '📚');
-    renderLibrary(); renderHomeLibraryCard();
-  });
-  document.getElementById('btn-close-viewer').addEventListener('click', () => {
-    activeFolderName = null; revokeActiveBlobUrls();
-    document.getElementById('library-viewer').classList.add('hidden');
-  });
-  document.getElementById('btn-viewer-done').addEventListener('click', () => {
-    if (!activeFolderName || state.libraryRewarded[activeFolderName]) return;
-    state.libraryRewarded[activeFolderName] = true; state.coins += 2; saveState();
-    showToast(`🎉 讀完「${activeFolderName}」獲得 +2 🪙 金幣！`, '✨');
-    renderLibrary();
-  });
   document.getElementById('btn-open-daily-log').addEventListener('click', openDailyLogModal);
   document.getElementById('btn-close-daily-log').addEventListener('click', () => document.getElementById('daily-log-modal').classList.add('hidden'));
   document.getElementById('btn-next-mission-set').addEventListener('click', () => {
@@ -1481,16 +1115,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('.nav-btn, .nav-m-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => {
-    currentStage = b.dataset.stage;
-    renderStage();
-  }));
+  document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => { currentStage = b.dataset.stage; renderStage(); }));
   document.getElementById('btn-speed').addEventListener('click', () => {
     slowSpeech = !slowSpeech;
     document.getElementById('speed-label').textContent = slowSpeech ? '慢速' : '正常';
-  });
-  document.getElementById('btn-float-top').addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   const emailModal = document.getElementById('email-modal');
@@ -1574,7 +1202,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderUnitTabs();
   renderPlan();
   renderStage();
-  renderHomeLibraryCard();
   updateHeader();
 });
 </script>
