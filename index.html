@@ -73,6 +73,43 @@
     </div>
   </div>
 
+  <!-- Google Drive Folder Picker Modal -->
+  <div id="gdrive-picker-modal" class="fixed inset-0 z-[117] hidden bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-lg w-full animate-pop space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-black text-lg text-sky-800 flex items-center gap-2"><span>☁️</span> 雲端硬碟書櫃挑選器</h3>
+          <p class="text-[11px] text-slate-500 font-bold mt-0.5">直接點選下方按鈕匯入，或貼上雲端連結即時新增到 App！</p>
+        </div>
+        <button id="btn-close-gdrive-modal" type="button" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold btn-candy">關閉</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-sky-50 border border-sky-200">
+        <span class="text-xs font-bold text-sky-900 truncate">📁 指定雲端書櫃資料夾</span>
+        <a href="https://drive.google.com/drive/folders/1J8vYv7z3ZU2FJXAGPo4iJ_KkUWfmEEWd?usp=drive_link" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-black btn-candy">↗️ 前往 Google 雲端資料夾</a>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-black text-slate-700">貼上雲端檔案連結（一鍵匯入到目前書櫃）：</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="modal-gdrive-link" type="url" placeholder="貼上雲端 PDF / MP3 分享連結..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-400">
+          <select id="modal-gdrive-kind" class="px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold outline-none focus:border-sky-400">
+            <option value="pdf">📄 PDF 書籍</option>
+            <option value="audio">🎧 MP3/音檔</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="modal-gdrive-name" type="text" placeholder="顯示名稱（例：The Goose's Gold.pdf）" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-400">
+          <button id="btn-modal-gdrive-import" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-black btn-candy">✨ 立即匯入</button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-dashed border-slate-200 text-[11px] text-slate-500 font-medium leading-relaxed">
+        💡 <b>小提醒：</b>將 Google 雲端硬碟檔案設為「<b>知道連結的任何人均可檢視</b>」並複製連結貼入上方，即可在首頁與故事書庫中<b>直接閱讀 PDF 與播放 MP3</b>，不需要下載到電腦！
+      </div>
+    </div>
+  </div>
+
   <!-- Student Name & Email Bind Modal -->
   <div id="email-modal" class="fixed inset-0 z-[115] hidden bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl p-6 max-w-sm w-full animate-pop space-y-4">
@@ -137,6 +174,7 @@
   <!-- Desktop Nav -->
   <nav class="max-w-5xl mx-auto px-3 sm:px-6 mt-4 hidden md:flex items-center gap-2">
     <button data-tab="home" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-indigo-600 text-white">🏰 今日挑戰</button>
+    <button data-tab="library" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">📚 故事書庫</button>
     <button data-tab="plan" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🗺️ 4個月計畫</button>
     <button data-tab="resources" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🌐 免費資源庫</button>
     <button data-tab="rewards" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🎁 金幣兌換</button>
@@ -226,6 +264,146 @@
 
         <div id="stage-content" class="pt-4 border-t-2 border-dashed border-indigo-100"></div>
       </div>
+
+      <!-- 當週書櫃學習區 -->
+      <div id="home-library-card" class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-indigo-800 flex items-center gap-2">
+              <span>📚</span> 當週書櫃學習
+              <span id="home-lib-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">內建：The Goose's Gold</span>
+            </h3>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">首頁可直接點選收聽與閱讀 <b>A to Z Mysteries: The Goose's Gold</b>（亦可從故事書庫匯入本機 PDF 與 MP3）！</p>
+          </div>
+          <button id="btn-home-goto-lib" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-xs font-black btn-candy">📂 管理書櫃 (最多2本)</button>
+        </div>
+
+        <!-- 內建直接可聽可看：A to Z Mysteries: The Goose's Gold -->
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-white to-indigo-50 border-2 border-amber-200 space-y-3 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-black text-sm sm:text-base text-slate-900">🪿 A to Z Mysteries: The Goose's Gold（原始檔案）</div>
+              <div class="text-[11px] text-slate-500 font-bold">直接播放原版 MP3 音檔與閱讀原版 PDF（會保存在本機 IndexedDB，免重複選取）</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="px-3.5 py-1.5 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black btn-candy cursor-pointer">
+                🎧 掛載原版 MP3
+                <input id="az-home-mp3-input" type="file" accept="audio/*" class="hidden">
+              </label>
+              <label class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black btn-candy cursor-pointer">
+                📄 掛載原版 PDF
+                <input id="az-home-pdf-input" type="file" accept=".pdf,application/pdf" class="hidden">
+              </label>
+            </div>
+          </div>
+          <div id="az-home-original-media" class="space-y-3"></div>
+        </div>
+
+        <div id="home-lib-body" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: STORY LIBRARY -->
+    <section id="tab-library" class="hidden space-y-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-black text-xl text-indigo-800 flex items-center gap-2"><span>📚</span> 故事書庫（課外書 PDF 與音檔匯入區）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">可匯入英文小說、分級讀本 PDF 與 MP3/M4A 音檔，系統會自動建立資料夾並保存在本機。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-gdrive-panel" type="button" class="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm btn-candy flex items-center gap-1.5"><span>☁️</span> 連接雲端書櫃</button>
+            <button id="btn-toggle-import" type="button" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm btn-candy">+ 匯入新課外書</button>
+          </div>
+        </div>
+
+        <div id="import-panel" class="p-4 sm:p-5 rounded-3xl bg-indigo-50/50 border-2 border-dashed border-indigo-200 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-black text-pink-700 mb-1.5">1. 選擇 PDF 故事書</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="py-2 px-3 rounded-2xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 text-xs font-bold text-center cursor-pointer btn-candy flex items-center justify-center gap-1">
+                  <span>🖥️</span> 電腦
+                  <input id="library-pdf-input" type="file" multiple accept=".pdf,application/pdf" class="hidden">
+                </label>
+                <button id="btn-pick-gdrive-pdf" type="button" class="py-2 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold flex items-center justify-center gap-1 btn-candy">
+                  <span>☁️</span> 雲端 PDF
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-cyan-700 mb-1.5">2. 選擇 MP3/M4A 音檔</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="py-2 px-3 rounded-2xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-700 text-xs font-bold text-center cursor-pointer btn-candy flex items-center justify-center gap-1">
+                  <span>🖥️</span> 電腦
+                  <input id="library-audio-input" type="file" multiple accept="audio/*" class="hidden">
+                </label>
+                <button id="btn-pick-gdrive-audio" type="button" class="py-2 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold flex items-center justify-center gap-1 btn-candy">
+                  <span>☁️</span> 雲端音檔
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-indigo-700 mb-1.5">3. 指定資料夾名稱（可留空）</label>
+              <input id="library-folder-override" type="text" placeholder="留空＝自動以 PDF 檔名為主" class="w-full px-3.5 py-2 rounded-2xl border border-indigo-200 bg-white text-xs sm:text-sm outline-none focus:border-indigo-400">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span id="import-preview-text" class="text-xs font-bold text-indigo-800/80">尚未選擇檔案（可只選 PDF、只選音檔，或兩者一起匯入到同一資料夾）</span>
+            <div class="flex gap-2">
+              <button id="btn-cancel-import" type="button" class="px-4 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 text-xs font-bold btn-candy">收起</button>
+              <button id="btn-confirm-import" type="button" class="px-5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white text-xs font-black btn-candy">✨ 匯入到同一資料夾</button>
+            </div>
+          </div>
+
+          <!-- Google 雲端硬碟連結匯入（點選「雲端 PDF / 雲端音檔 / 連接雲端書櫃」時展開） -->
+          <div id="gdrive-import-box" class="hidden pt-3 mt-2 border-t border-dashed border-sky-300 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-black text-sky-800 flex items-center gap-1.5"><span>☁️</span> 雲端硬碟快速選擇匯入（自動讀取資料夾）</div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-gdrive-refresh" type="button" class="px-3 py-1 rounded-full bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 text-[11px] font-black btn-candy">🔄 重新載入清單</button>
+                <a href="https://drive.google.com/drive/folders/14ThpHRrEVUC8omW08ayuxxegD1Tp5MXw?usp=drive_link" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 text-[11px] font-black btn-candy">📂 開啟雲端書櫃資料夾</a>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white border border-sky-200">
+              <select id="gdrive-dropdown-select" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-xs font-bold text-slate-800 outline-none focus:border-sky-400">
+                <option value="">-- 點擊「連接雲端書櫃」或「重新載入清單」抓取檔案 --</option>
+              </select>
+              <button id="btn-gdrive-dropdown-import" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white text-xs font-black btn-candy">✨ 匯入</button>
+            </div>
+            <div id="gdrive-list-status" class="text-[11px] font-bold text-sky-700 hidden"></div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+              <input id="gdrive-link-input" type="url" placeholder="或貼上其他 Google 雲端硬碟分享連結..." class="md:col-span-2 px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-400">
+              <input id="gdrive-name-input" type="text" placeholder="顯示名稱（例：The Goose's Gold Ch.1）" class="px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs outline-none focus:border-sky-400">
+              <select id="gdrive-kind-select" class="px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold outline-none focus:border-sky-400">
+                <option value="pdf">📄 PDF 書籍</option>
+                <option value="audio">🎧 MP3/音檔</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-500">💡 提醒：請將雲端硬碟檔案權限設為「知道連結的任何人均可檢視」</span>
+              <button id="btn-import-gdrive" type="button" class="px-4 py-1.5 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-xs font-black btn-candy">☁️ 加入自訂連結</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="library-folders" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <div id="library-viewer" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-indigo-100 pb-3">
+          <div>
+            <h3 id="viewer-folder-title" class="font-black text-lg text-indigo-800">📁 書櫃資料夾</h3>
+            <p class="text-xs text-slate-500 font-bold mt-0.5">點擊下方檔案即可播放音檔或開啟 PDF 閱讀</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-viewer-done" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs btn-candy">✅ 讀完領獎勵 (+2🪙)</button>
+            <button id="btn-close-viewer" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">關閉</button>
+          </div>
+        </div>
+        <div id="viewer-audio-list" class="space-y-2.5"></div>
+        <div id="viewer-pdf-list" class="space-y-3"></div>
+      </div>
     </section>
 
     <!-- TAB: 4-MONTH PLAN -->
@@ -312,6 +490,7 @@
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
     <div class="glass-card rounded-3xl flex justify-around py-2 px-1">
       <button data-tab="home" class="nav-m-btn flex flex-col items-center px-2 py-1 text-indigo-600 font-bold text-[11px]"><span class="text-lg">🏰</span>挑戰</button>
+      <button data-tab="library" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">📚</span>書庫</button>
       <button data-tab="plan" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🗺️</span>計畫</button>
       <button data-tab="resources" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🌐</span>資源</button>
       <button data-tab="rewards" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🎁</span>兌換</button>
@@ -319,140 +498,156 @@
     </div>
   </nav>
 
+  <!-- Floating Back to Top Button -->
+  <button id="btn-float-top" type="button" title="返回最上方" class="fixed right-4 bottom-20 md:bottom-6 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white shadow-xl flex items-center justify-center text-lg font-black btn-candy border-2 border-white">
+    ⬆️
+  </button>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const INTERMEDIATE_UNITS = {
-    t_academic: {
-      label: '🎓 學術與思考',
-      title: '主題 1：學術研究、邏輯與思考',
-      subtitle: '中級閱讀與聽力高頻學術字彙（GEPT_Intermediate.pdf）',
+    az_g_ch1_2: {
+      label: '🪿 G Ch.1–2',
+      title: "A–Z (G) The Goose's Gold｜Ch.1–2",
+      subtitle: '機場偷聽與碼頭尋寶船（單字精選自故事本文並比對 GEPT_Intermediate.pdf）',
       vocab: [
-        { en: 'abstract', pos: 'adj./n.', zh: '抽象的；摘要', lv: '中級 L6' },
-        { en: 'academic', pos: 'adj.', zh: '學術的、學業的', lv: '中級 L5' },
-        { en: 'accurate', pos: 'adj.', zh: '正確的、精準的', lv: '中級 L6' },
-        { en: 'acquire', pos: 'v.', zh: '獲得、購得', lv: '中級 L2' },
-        { en: 'apparent', pos: 'adj.', zh: '顯然的、明顯的', lv: '中級 L4' },
-        { en: 'approach', pos: 'n./v.', zh: '方法；接近、著手處理', lv: '中級 L1' },
-        { en: 'aspect', pos: 'n.', zh: '方面、層面', lv: '中級 L2' },
-        { en: 'clarify', pos: 'v.', zh: '闡明、澄清', lv: '中級 L8' },
-        { en: 'complex', pos: 'adj.', zh: '複雜的、難懂的', lv: '中級 L2' },
-        { en: 'concentrate', pos: 'v.', zh: '專心、集中', lv: '中級 L4' },
-        { en: 'concept', pos: 'n.', zh: '概念', lv: '中級 L1' },
-        { en: 'conclude', pos: 'v.', zh: '作出結論、結束', lv: '中級 L2' },
-        { en: 'context', pos: 'n.', zh: '語境、上下文', lv: '中級 L1' },
-        { en: 'demonstrate', pos: 'v.', zh: '證明、示範', lv: '中級 L3' },
-        { en: 'fundamental', pos: 'adj.', zh: '根本的、基礎的', lv: '中級 L5' },
-        { en: 'identify', pos: 'v.', zh: '確認、認出', lv: '中級 L1' },
-        { en: 'imply', pos: 'v.', zh: '暗指、意味', lv: '中級 L3' },
-        { en: 'infer', pos: 'v.', zh: '推論', lv: '中級 L7' },
-        { en: 'significant', pos: 'adj.', zh: '顯著的、重大的', lv: '中級 L1' },
-        { en: 'theory', pos: 'n.', zh: '學說、理論', lv: '中級 L1' }
+        { en: 'whisper', pos: 'v./n.', zh: '低語、竊竊私語', lv: '中級', ex: 'He was whispering, "...then we take the dough and split."' },
+        { en: 'robbery', pos: 'n.', zh: '搶劫', lv: '中級', ex: 'Was this guy planning a robbery? Dink wondered.' },
+        { en: 'humid', pos: 'adj.', zh: '潮濕的', lv: '中級', ex: 'The evening was hot and humid.' },
+        { en: 'grin', pos: 'v./n.', zh: '露齒笑', lv: '中級', ex: 'Dink grinned into the phone.' },
+        { en: 'glimpse', pos: 'n./v.', zh: '一瞥、瞥見', lv: '中級', ex: 'He caught glimpses of blue sea and nearly white sand.' },
+        { en: 'blush', pos: 'v./n.', zh: '臉紅', lv: '中級', ex: 'Ruth Rose blushed. "Thanks, Gram."' },
+        { en: 'snatch', pos: 'v.', zh: '搶奪、一把抓', lv: '中級', ex: 'I saw one swoop down and snatch a girl’s ice cream cone!' },
+        { en: 'dock', pos: 'n./v.', zh: '碼頭；停靠碼頭', lv: '中級', ex: 'The kids crossed over to the long wooden dock.' },
+        { en: 'drown', pos: 'v.', zh: '溺死、淹沒', lv: '中級', ex: 'We get in and out, then we drown the goose and disappear!' },
+        { en: 'aboard', pos: 'prep./adv.', zh: '在(船/車)上', lv: '中級', ex: 'Come aboard and watch your feet.' },
+        { en: 'cabin', pos: 'n.', zh: '船艙、小木屋', lv: '中級', ex: 'Spike climbed down some stairs to a little cabin.' },
+        { en: 'dive', pos: 'v./n.', zh: '潛水、跳水', lv: '中級', ex: 'We’re after treasure. We dive for gold.' }
       ],
       grammar: [
-        { q: 'The research revealed a ___ increase in online learning.', options: ['significant', 'temporary', 'reluctant'], ans: 'significant', hint: 'a significant increase = 顯著的增加' },
-        { q: 'The new system will ___ students to access materials easily.', options: ['enable', 'abandon', 'accuse'], ans: 'enable', hint: 'enable sb to V = 使某人能夠做某事' },
-        { q: 'Please choose an ___ time for the meeting.', options: ['appropriate', 'annual', 'absolute'], ans: 'appropriate', hint: '合適的時間 = appropriate time' }
+        { q: 'Dink leaned toward the other booth so he ___ hear better.', options: ['could', 'can', 'is'], ans: 'could', hint: '過去式敘述中，目的子句搭配 could。' },
+        { q: 'The man ___ he was talking to had a tattoo on his ankle.', options: ['whom', 'whose', 'where'], ans: 'whom', hint: '指人且作受詞，使用 whom。' }
       ],
-      readingTitle: 'Preparing for GEPT Intermediate',
-      story: 'Acquiring strong academic vocabulary is essential for passing the GEPT Intermediate exam. By adopting an effective approach and maintaining a positive attitude, students can accomplish their goals within four months. Adequate daily practice helps learners adapt to complex reading passages and accurate listening comprehension.',
+      readingTitle: "Ch.1–2: At the Airport & The Boat Dock",
+      story: 'While visiting Ruth Rose’s grandmother in Key West, Florida, Dink overheard a man whispering in the next phone booth about taking the dough and drowning the goose. The next morning, the kids walked to the wooden dock and met Spike and Chip, two divers who showed them shiny Spanish gold coins.',
       questions: [
-        { q: 'What is essential for passing the GEPT Intermediate exam according to the passage?', options: ['(A) Acquiring strong academic vocabulary and daily practice.', '(B) Skipping daily practice and resting every weekday.', '(C) Memorizing only one random word each week.', '(D) Ignoring listening comprehension completely.'], ans: '(A) Acquiring strong academic vocabulary and daily practice.' }
+        { q: 'What did Dink notice on the whispering man’s ankle at the airport?', options: ['(A) A tattoo of an eagle’s head.', '(B) A golden bracelet.', '(C) A small silver watch.', '(D) A picture of a boat.'], ans: '(A) A tattoo of an eagle’s head.' },
+        { q: 'What did Spike show the kids inside the cabin?', options: ['(A) Old Spanish gold coins.', '(B) A map of Florida.', '(C) A bag of cookies.', '(D) A fishing pole.'], ans: '(A) Old Spanish gold coins.' },
+        { q: 'Where were Dink, Josh, and Ruth Rose spending their winter vacation?', options: ['(A) In Key West, Florida.', '(B) In New York City.', '(C) In Los Angeles.', '(D) In Chicago.'], ans: '(A) In Key West, Florida.' },
+        { q: 'What were Spike and Chip doing when the kids first met them at the dock?', options: ['(A) Painting the name on their boat and eating a muffin.', '(B) Buying groceries at the market.', '(C) Taking a ride on the trolley.', '(D) Cleaning the beach.'], ans: '(A) Painting the name on their boat and eating a muffin.' },
+        { q: 'How did the evening weather feel when the kids left the airport?', options: ['(A) Hot and humid.', '(B) Cold and snowy.', '(C) Windy and freezing.', '(D) Dry and chilly.'], ans: '(A) Hot and humid.' }
       ],
       listening: [
-        { q: 'How long does the suggested study plan take?', options: ['(A) Two weeks.', '(B) Four months.', '(C) One full year.', '(D) Three days.'], ans: '(B) Four months.' }
+        { q: 'Why did Dink think the man in the phone booth was planning a robbery?', options: ['(A) Because he whispered about taking the dough and splitting.', '(B) Because he was wearing a black mask.', '(C) Because he dropped a box of gold.', '(D) Because he yelled at the security guard.'], ans: '(A) Because he whispered about taking the dough and splitting.' },
+        { q: 'Who was Dink talking to on the phone at the airport?', options: ['(A) His mother.', '(B) His teacher.', '(C) His brother.', '(D) His grandmother.'], ans: '(A) His mother.' },
+        { q: 'What did Ruth Rose jokingly think the whispering man was?', options: ['(A) A chef baking food.', '(B) A police officer.', '(C) A pilot.', '(D) A fisherman.'], ans: '(A) A chef baking food.' },
+        { q: 'What did Gram Hathaway wear when she met the kids at the airport?', options: ['(A) Shorts, a purple T-shirt, and a backward baseball cap.', '(B) A long winter coat and boots.', '(C) A business suit.', '(D) A yellow raincoat.'], ans: '(A) Shorts, a purple T-shirt, and a backward baseball cap.' },
+        { q: 'How old did Spike say the Spanish gold coins were?', options: ['(A) Almost four hundred years old.', '(B) About ten years old.', '(C) One thousand years old.', '(D) Fifty years old.'], ans: '(A) Almost four hundred years old.' }
       ]
     },
-    t_society: {
-      label: '🏛️ 社會與商業',
-      title: '主題 2：社會制度、商業與職場',
-      subtitle: '中級新聞與商務情境常用字彙（GEPT_Intermediate.pdf）',
+    az_g_ch3_4: {
+      label: '🪿 G Ch.3–4',
+      title: "A–Z (G) The Goose's Gold｜Ch.3–4",
+      subtitle: '尋寶博物館與投資人聚會（比對 GEPT_Intermediate.pdf）',
       vocab: [
-        { en: 'annual', pos: 'adj.', zh: '每年的、一年一次的', lv: '中級 L4' },
-        { en: 'assign', pos: 'v.', zh: '指派、分配', lv: '中級 L6' },
-        { en: 'authority', pos: 'n.', zh: '權力、官方', lv: '中級 L1' },
-        { en: 'benefit', pos: 'n./v.', zh: '利益、好處；使受惠', lv: '中級 L1' },
-        { en: 'beneficial', pos: 'adj.', zh: '有利的、有助的', lv: '中級 L1' },
-        { en: 'colleague', pos: 'n.', zh: '同事', lv: '中級 L10' },
-        { en: 'commit', pos: 'v.', zh: '承諾、致力於', lv: '中級 L4' },
-        { en: 'community', pos: 'n.', zh: '社區、團體', lv: '中級 L2' },
-        { en: 'conference', pos: 'n.', zh: '會議、研討會', lv: '中級 L4' },
-        { en: 'cooperate', pos: 'v.', zh: '合作、配合', lv: '中級 L6' },
-        { en: 'guarantee', pos: 'v./n.', zh: '保證、擔保', lv: '中級 L7' },
-        { en: 'implement', pos: 'v.', zh: '實施、執行', lv: '中級 L4' },
-        { en: 'invest', pos: 'v.', zh: '投資、投入時間', lv: '中級 L2' },
-        { en: 'strategy', pos: 'n.', zh: '策略、戰略', lv: '中級 L2' }
+        { en: 'passenger', pos: 'n.', zh: '乘客', lv: '中級', ex: 'A small orange train was loading up with passengers.' },
+        { en: 'priceless', pos: 'adj.', zh: '無價的、極珍貴的', lv: '中級', ex: 'The kids stared at the priceless treasures.' },
+        { en: 'investor', pos: 'n.', zh: '投資者', lv: '中級 L2', ex: 'He and his investors got rich on the rest.' },
+        { en: 'equipment', pos: 'n.', zh: '設備、器材', lv: '中級 L7', ex: 'Fisher had to borrow a lot to buy equipment and pay his crew.' },
+        { en: 'crew', pos: 'n.', zh: '全體工作人員', lv: '中級', ex: 'He had to pay his crew while searching for treasure.' },
+        { en: 'senior', pos: 'adj./n.', zh: '年長的、資深的', lv: '中級', ex: 'Spike and Chip came to my senior center.' },
+        { en: 'wreck', pos: 'n./v.', zh: '沉船殘骸；失事', lv: '中級', ex: 'Divers were searching the wreck and bringing up treasure.' },
+        { en: 'intelligent', pos: 'adj.', zh: '聰明的、有才智的', lv: '中級 L6', ex: 'I expect you to ask intelligent questions!' },
+        { en: 'sparkle', pos: 'v./n.', zh: '閃耀、閃爍', lv: '中級', ex: 'She said with sparkling eyes.' }
       ],
       grammar: [
-        { q: 'Regular exercise is very ___ to your health.', options: ['beneficial', 'abnormal', 'absent'], ans: 'beneficial', hint: 'be beneficial to = 對…有益處' },
-        { q: 'The team consists ___ five experienced colleagues.', options: ['of', 'in', 'at'], ans: 'of', hint: 'consist of = 由…組成。' }
+        { q: 'Mel Fisher spent nearly twenty years ___ for the sunken ship.', options: ['searching', 'to search', 'searched'], ans: 'searching', hint: 'spend + 時間 + V-ing。' },
+        { q: 'Each of the kids ___ given a book about sunken treasure.', options: ['was', 'were', 'are'], ans: 'was', hint: 'Each of + 複數名詞，動詞用單數。' }
       ],
-      readingTitle: 'Teamwork in Modern Communities',
-      story: 'In contemporary society, people often face complex challenges that require everyone to cooperate. When colleagues communicate clearly and concentrate on shared concepts, they can demonstrate remarkable progress and contribute to the community.',
+      readingTitle: "Ch.3–4: Mel Fisher's Treasure Museum",
+      story: 'The kids rode the trolley to Mel Fisher’s Treasure Museum and saw a solid gold chain worth over one million dollars. Later, Gram Hathaway told them that Spike and Chip were coming to her house to look for investors, and she gave the kids books about sunken treasure in Florida.',
       questions: [
-        { q: 'What helps colleagues make remarkable progress?', options: ['(A) Communicating clearly and concentrating on shared concepts.', '(B) Working completely alone without speaking.', '(C) Ignoring challenges until they disappear.', '(D) Avoiding teamwork in the community.'], ans: '(A) Communicating clearly and concentrating on shared concepts.' }
+        { q: 'Who are investors according to the trolley driver?', options: ['(A) People who lent money to buy equipment and pay the crew.', '(B) Tourists who visit the museum for free.', '(C) Sailors who paint boats at the dock.', '(D) Chefs who bake chocolate chip cookies.'], ans: '(A) People who lent money to buy equipment and pay the crew.' },
+        { q: 'How long did it take Mel Fisher to find his sunken treasure ship?', options: ['(A) Almost twenty years.', '(B) Two weeks.', '(C) One month.', '(D) Three days.'], ans: '(A) Almost twenty years.' },
+        { q: 'How much was the 1622 solid gold chain in the museum worth?', options: ['(A) More than one million dollars.', '(B) Five hundred dollars.', '(C) Ten thousand dollars.', '(D) One hundred dollars.'], ans: '(A) More than one million dollars.' },
+        { q: 'Where did Spike and Chip originally meet Gram Hathaway?', options: ['(A) At her senior center.', '(B) At the airport.', '(C) At the beach.', '(D) At the grocery store.'], ans: '(A) At her senior center.' },
+        { q: 'What present did Gram Hathaway give each of the three kids?', options: ['(A) A book called Finding Sunken Treasure in Florida.', '(B) A pair of in-line skates.', '(C) A gold coin.', '(D) A new bicycle.'], ans: '(A) A book called Finding Sunken Treasure in Florida.' }
       ],
       listening: [
-        { q: 'Why must people cooperate in contemporary society?', options: ['(A) Because they often face complex challenges together.', '(B) Because working alone is always faster.', '(C) Because conferences are canceled every year.', '(D) Because communities do not need progress.'], ans: '(A) Because they often face complex challenges together.' }
+        { q: 'How much was Gram Hathaway thinking about investing?', options: ['(A) Ten thousand dollars.', '(B) One hundred dollars.', '(C) One million dollars.', '(D) Fifty dollars.'], ans: '(A) Ten thousand dollars.' },
+        { q: 'How did the kids travel to Mel Fisher’s Treasure Museum?', options: ['(A) By taking the small orange trolley.', '(B) By riding bicycles.', '(C) By taking a boat.', '(D) By walking all day.'], ans: '(A) By taking the small orange trolley.' },
+        { q: 'What did the trolley driver give Dink to show the stops?', options: ['(A) A map with blue circles.', '(B) A museum ticket.', '(C) A postcard.', '(D) A coupon for lunch.'], ans: '(A) A map with blue circles.' },
+        { q: 'Who had to receive some of the treasure that Mel Fisher found?', options: ['(A) The state of Florida.', '(B) Spike and Chip.', '(C) The local school.', '(D) The trolley driver.'], ans: '(A) The state of Florida.' },
+        { q: 'What did Josh want to become after reading his new book?', options: ['(A) A treasure hunter.', '(B) A baker.', '(C) A bus driver.', '(D) A banker.'], ans: '(A) A treasure hunter.' }
       ]
     },
-    t_tech_env: {
-      label: '🌍 科技與環境',
-      title: '主題 3：科技、結構與環境變化',
-      subtitle: '中級科普、環保與變化類字彙（GEPT_Intermediate.pdf）',
+    az_g_ch5_7: {
+      label: '🪿 G Ch.5–7',
+      title: "A–Z (G) The Goose's Gold｜Ch.5–7",
+      subtitle: '認出聲音與刺青比賽計畫（比對 GEPT_Intermediate.pdf）',
       vocab: [
-        { en: 'adapt', pos: 'v.', zh: '(使)適應、改編', lv: '中級 L7' },
-        { en: 'alternative', pos: 'n./adj.', zh: '可替代的選擇', lv: '中級 L3' },
-        { en: 'capacity', pos: 'n.', zh: '容量、辦事能力', lv: '中級 L5' },
-        { en: 'constant', pos: 'adj.', zh: '連續不斷的、固定的', lv: '中級 L3' },
-        { en: 'consume', pos: 'v.', zh: '消耗、花費、吃喝', lv: '中級 L2' },
-        { en: 'flexible', pos: 'adj.', zh: '有彈性的', lv: '中級 L6' },
-        { en: 'impact', pos: 'n./v.', zh: '衝擊；對…產生影響', lv: '中級 L2' },
-        { en: 'inevitable', pos: 'adj.', zh: '不可避免的', lv: '中級 L8' },
-        { en: 'recover', pos: 'v.', zh: '恢復、康復', lv: '中級 L6' },
-        { en: 'sufficient', pos: 'adj.', zh: '充足的、足夠的', lv: '中級 L3' },
-        { en: 'transform', pos: 'v.', zh: '改變、改造', lv: '中級 L6' }
+        { en: 'refreshment', pos: 'n.', zh: '點心、茶點', lv: '中級', ex: 'Why don’t we have refreshments now?' },
+        { en: 'recognize', pos: 'v.', zh: '認出、認可', lv: '中級', ex: 'I recognized his voice! Dink said.' },
+        { en: 'observant', pos: 'adj.', zh: '觀察力敏銳的', lv: '中級', ex: 'It’s a good thing I’m such an observant young man.' },
+        { en: 'contest', pos: 'n./v.', zh: '比賽、競爭', lv: '中級', ex: 'The poster will announce a tattoo contest.' },
+        { en: 'announce', pos: 'v.', zh: '宣布、公告', lv: '中級', ex: 'The poster will announce a tattoo contest on the pier.' },
+        { en: 'brilliant', pos: 'adj.', zh: '絕妙的、聰穎的', lv: '中級', ex: 'I think it’s brilliant! Ruth Rose said.' },
+        { en: 'rotten', pos: 'adj.', zh: '腐爛的', lv: '中級', ex: 'You look like you smelled something rotten.' },
+        { en: 'secure', pos: 'v./adj.', zh: '固定、保護；安全的', lv: '中級 L2', ex: 'They reached the boat as Chip was securing the lines.' }
       ],
       grammar: [
-        { q: 'Technology has a huge ___ on global communication.', options: ['impact', 'formula', 'foundation'], ans: 'impact', hint: 'have an impact on = 對…產生影響' },
-        { q: '___ the heavy rain, the outdoor concert continued.', options: ['Despite', 'Although', 'Because'], ans: 'Despite', hint: 'Despite 後面接名詞片語（the heavy rain）。' }
+        { q: 'Dink was positive that he ___ that voice before.', options: ['had heard', 'hears', 'hearing'], ans: 'had heard', hint: '過去某時刻之前發生的動作，使用過去完成式 had + p.p.。' }
       ],
-      readingTitle: 'Investing in Global Skills',
-      story: 'Investing time in language learning guarantees long-term benefits. A flexible study schedule helps participants stay motivated and maintain steady progress while preparing for intermediate exams.',
+      readingTitle: "Ch.5–7: The Tattoo Contest Plan",
+      story: 'During the meeting, Spike whispered that the cookies were loaded with chocolate chips, which reminded Dink of the man at the airport. Dink suspected Spike wanted to rob Gram Hathaway’s friends, so the kids designed a fake tattoo contest poster to check Spike’s ankle.',
       questions: [
-        { q: 'What helps participants stay motivated?', options: ['(A) A flexible study schedule.', '(B) Ignoring grammar rules.', '(C) Sleeping through every class.', '(D) Stopping all practice.'], ans: '(A) A flexible study schedule.' }
+        { q: 'Why did Dink want to hold a fake tattoo contest?', options: ['(A) To see if Spike had an eagle tattoo on his ankle.', '(B) To win a cash prize for his own drawing.', '(C) To sell chocolate chip cookies on the pier.', '(D) To learn how to sail the Golden Goose.'], ans: '(A) To see if Spike had an eagle tattoo on his ankle.' },
+        { q: 'What did Spike claim they used to clean the old silver?', options: ['(A) Regular old vinegar.', '(B) Soapy ocean water.', '(C) Lemon juice and salt.', '(D) Fresh milk.'], ans: '(A) Regular old vinegar.' },
+        { q: 'What made Dink suddenly recognize Spike’s voice?', options: ['(A) Spike whispered, "These cookies are loaded with chocolate chips."', '(B) Spike sang a song about pelicans.', '(C) Spike shouted at the cab driver.', '(D) Spike read a book aloud.'], ans: '(A) Spike whispered, "These cookies are loaded with chocolate chips."' },
+        { q: 'Why couldn’t Dink see Spike’s ankle during the meeting?', options: ['(A) Spike’s long pants covered his ankles.', '(B) Spike was wearing heavy boots.', '(C) Spike stayed behind the sofa.', '(D) It was too dark in the room.'], ans: '(A) Spike’s long pants covered his ankles.' },
+        { q: 'What did Dink realize when he saw the boat’s full name, Golden Goose?', options: ['(A) It might be the "goose" the man talked about drowning.', '(B) It belonged to Mel Fisher.', '(C) It was going to sink during a storm.', '(D) It was a fishing boat for tourists.'], ans: '(A) It might be the "goose" the man talked about drowning.' }
       ],
       listening: [
-        { q: 'What does investing time in language learning guarantee?', options: ['(A) Long-term benefits.', '(B) Immediate exhaustion.', '(C) Higher tuition costs.', '(D) Shorter vacations.'], ans: '(A) Long-term benefits.' }
+        { q: 'What name was painted on the side of Spike and Chip’s boat?', options: ['(A) The Golden Goose.', '(B) The Silver Shark.', '(C) The Happy Pelican.', '(D) The Key West Star.'], ans: '(A) The Golden Goose.' },
+        { q: 'Where did Gram Hathaway say she was going on Monday morning?', options: ['(A) To talk to her banker.', '(B) To visit the museum.', '(C) To buy a new boat.', '(D) To fly to New York.'], ans: '(A) To talk to her banker.' },
+        { q: 'What did Dink think the word "loaded" meant at the airport?', options: ['(A) Having a lot of money.', '(B) Feeling very sleepy.', '(C) Being very hungry.', '(D) Moving very slowly.'], ans: '(A) Having a lot of money.' },
+        { q: 'What did the kids do while waiting for Spike and Chip’s boat to return?', options: ['(A) They swam and buried Josh in the sand.', '(B) They went back to the museum.', '(C) They painted their own boat.', '(D) They took a nap at home.'], ans: '(A) They swam and buried Josh in the sand.' },
+        { q: 'What did Dink need from Gram Hathaway to make his poster?', options: ['(A) Paper and markers.', '(B) Scissors and glue.', '(C) Paint and brushes.', '(D) Cardboard and tape.'], ans: '(A) Paper and markers.' }
       ]
     },
-    t_life_action: {
-      label: '🧭 生活與行動',
-      title: '主題 4：日常互動、態度與行動',
-      subtitle: '中級對話、敘事與人物態度字彙（GEPT_Intermediate.pdf）',
+    az_g_ch8_11: {
+      label: '🪿 G Ch.8–11',
+      title: "A–Z (G) The Goose's Gold｜Ch.8–11",
+      subtitle: '潛入船艙、沉船逃生與獲頒獎金（比對 GEPT_Intermediate.pdf）',
       vocab: [
-        { en: 'accomplish', pos: 'v.', zh: '完成、實現', lv: '中級' },
-        { en: 'adequate', pos: 'adj.', zh: '足夠的、合格的', lv: '中級 L4' },
-        { en: 'appropriate', pos: 'adj.', zh: '合適的、恰當的', lv: '中級 L2' },
-        { en: 'attitude', pos: 'n.', zh: '態度', lv: '中級 L4' },
-        { en: 'capable', pos: 'adj.', zh: '有能力的', lv: '中級 L6' },
-        { en: 'challenge', pos: 'n./v.', zh: '挑戰', lv: '中級 L5' },
-        { en: 'convince', pos: 'v.', zh: '使相信、說服', lv: '中級 L10' },
-        { en: 'maintain', pos: 'v.', zh: '維持、保養', lv: '中級 L2' },
-        { en: 'motivate', pos: 'v.', zh: '激發、給…動機', lv: '中級 L6' },
-        { en: 'reluctant', pos: 'adj.', zh: '不情願的', lv: '中級 L10' },
-        { en: 'resolve', pos: 'v.', zh: '解決、決心', lv: '中級 L4' }
+        { en: 'chemical', pos: 'adj./n.', zh: '化學的；化學製品', lv: '中級 L7', ex: 'Silver requires several days in a special chemical solution.' },
+        { en: 'oxygen', pos: 'n.', zh: '氧氣', lv: '中級', ex: 'He stopped near an oxygen tank propped against a bench.' },
+        { en: 'prisoner', pos: 'n.', zh: '囚犯', lv: '中級', ex: 'I feel like a prisoner! Josh whispered.' },
+        { en: 'giggle', pos: 'v./n.', zh: '咯咯笑', lv: '中級', ex: 'He giggled. "It’ll get real clean in a little while."' },
+        { en: 'disappear', pos: 'v.', zh: '消失', lv: '中級', ex: 'Then we disappear.' },
+        { en: 'rescue', pos: 'v./n.', zh: '營救、援救', lv: '中級', ex: 'Two days after they’d been rescued by the Coast Guard boat.' },
+        { en: 'expression', pos: 'n.', zh: '表情；表達', lv: '中級', ex: 'He stared at the kids with a strange expression on his face.' },
+        { en: 'reward', pos: 'n./v.', zh: '酬賞、獎勵', lv: '中級', ex: 'The museum was offering a reward, and it goes to you three!' },
+        { en: 'greedy', pos: 'adj.', zh: '貪心的', lv: '中級', ex: 'Don’t be greedy, Joshua.' }
       ],
       grammar: [
-        { q: 'To improve quickly, you should ___ at least 40 minutes every day.', options: ['invest', 'infer', 'imply'], ans: 'invest', hint: 'invest time = 投入時間' },
-        { q: 'She was ___ to leave her hometown because she loved her friends there.', options: ['reluctant', 'adequate', 'initial'], ans: 'reluctant', hint: 'reluctant to V = 不情願做某事' }
+        { q: 'No matter how long gold stays underwater, it ___ shiny.', options: ['stays', 'stay', 'stayed'], ans: 'stays', hint: 'No matter how 連接事實，主詞 gold 為單數，動詞用 stays。' }
       ],
-      readingTitle: 'Final Sprint Strategy',
-      story: 'During the final month, review your summary notes and rely on reliable free online resources. Having a clear schedule and sufficient rest will transform your confidence and bring significant results on exam day.',
+      readingTitle: "Ch.8–11: Sinking the Golden Goose",
+      story: 'After reading that silver cannot be cleaned with vinegar, the kids sneaked aboard the Golden Goose to investigate. Trapped below deck, they saw Spike’s eagle tattoo and heard the men plan to sink the boat with an ax. The kids jumped out in life vests, were rescued by the Coast Guard, and won a museum reward.',
       questions: [
-        { q: 'What will transform your confidence on exam day?', options: ['(A) A clear schedule and sufficient rest.', '(B) Staying up all night before the test.', '(C) Forgetting to review summary notes.', '(D) Skipping breakfast completely.'], ans: '(A) A clear schedule and sufficient rest.' }
+        { q: 'How did the kids realize Spike and Chip were lying about the treasure?', options: ['(A) Josh read that silver needs a chemical solution, not vinegar.', '(B) They saw the men buying fake coins at a souvenir shop.', '(C) Gram Hathaway told them the museum called her.', '(D) The trolley driver warned them about the boat.'], ans: '(A) Josh read that silver needs a chemical solution, not vinegar.' },
+        { q: 'Where did the kids hide first when they heard footsteps on deck?', options: ['(A) In the boat’s tiny bathroom.', '(B) Under the beach towels.', '(C) Inside the yellow dinghy.', '(D) Behind the oxygen tank.'], ans: '(A) In the boat’s tiny bathroom.' },
+        { q: 'What did Dink discover under the trapdoor in the cabin floor?', options: ['(A) Cinder blocks and life vests.', '(B) A chest of diamonds.', '(C) A map of Cuba.', '(D) Clean towels and food.'], ans: '(A) Cinder blocks and life vests.' },
+        { q: 'How did Spike and Chip make the Golden Goose sink?', options: ['(A) They used an ax to chop a hole in the boat.', '(B) They sailed it into a big rock.', '(C) They left the water hose running.', '(D) A hurricane hit the boat.'], ans: '(A) They used an ax to chop a hole in the boat.' },
+        { q: 'Who rescued the kids from the ocean?', options: ['(A) The Coast Guard.', '(B) Mel Fisher’s crew.', '(C) The trolley driver.', '(D) Ruth Rose’s parents.'], ans: '(A) The Coast Guard.' }
       ],
       listening: [
-        { q: 'What should learners rely on during the final month?', options: ['(A) Summary notes and reliable free online resources.', '(B) Unverified rumors about the exam.', '(C) Only brand-new textbooks.', '(D) Last-minute guessing.'], ans: '(A) Summary notes and reliable free online resources.' }
+        { q: 'Where did the gold and silver Spike and Chip showed actually come from?', options: ['(A) It was stolen from a museum in Miami.', '(B) It was found inside an old airplane.', '(C) It was bought from Mel Fisher.', '(D) It belonged to Ruth Rose’s grandmother.'], ans: '(A) It was stolen from a museum in Miami.' },
+        { q: 'What did Dink see when he peeked through the crack in the trapdoor?', options: ['(A) Spike’s hairy ankle with the eagle tattoo.', '(B) A box of chocolate chip cookies.', '(C) A silver goblet on the floor.', '(D) A Coast Guard uniform.'], ans: '(A) Spike’s hairy ankle with the eagle tattoo.' },
+        { q: 'Why did Spike tell Chip not to leave any paper aboard?', options: ['(A) Because paper floats.', '(B) Because he wanted to recycle it.', '(C) Because it was too heavy.', '(D) Because he needed it for the bank.'], ans: '(A) Because paper floats.' },
+        { q: 'What did Josh think the white sails in the distance were?', options: ['(A) Shark fins.', '(B) Big pelicans.', '(C) Icebergs.', '(D) Clouds.'], ans: '(A) Shark fins.' },
+        { q: 'What did Gram Hathaway invite the kids to do at the end of the story?', options: ['(A) Come back to visit in the summer.', '(B) Buy a sailboat together.', '(C) Open a bakery in Key West.', '(D) Work at the museum.'], ans: '(A) Come back to visit in the summer.' }
       ]
     }
   };
@@ -486,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let boundEmail = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
   let studentName = (localStorage.getItem(NAME_KEY) || '').trim();
-  let currentUnit = 't_academic';
+  let currentUnit = 'az_g_ch1_2';
   let currentStage = 'vocab';
   let vocabMode = 'cards';
   let slowSpeech = false;
@@ -508,6 +703,8 @@ document.addEventListener('DOMContentLoaded', () => {
       dailyLog: {},
       missionSet: 1,
       missionDone: {},
+      libQueue: { current: null, next: null },
+      libraryRewarded: {},
       rewards: DEFAULT_REWARDS.map(r => ({ ...r }))
     };
   }
@@ -527,6 +724,8 @@ document.addEventListener('DOMContentLoaded', () => {
           dailyLog: p.dailyLog || {},
           missionSet: typeof p.missionSet === 'number' ? p.missionSet : 1,
           missionDone: p.missionDone || {},
+          libQueue: p.libQueue || { current: null, next: null },
+          libraryRewarded: p.libraryRewarded || {},
           rewards: Array.isArray(p.rewards) ? p.rewards : DEFAULT_REWARDS.map(r => ({ ...r }))
         };
       }
@@ -696,7 +895,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function switchTab(tab) {
     stopSpeech();
-    ['home', 'plan', 'resources', 'rewards', 'backup'].forEach(id => {
+    ['home', 'library', 'plan', 'resources', 'rewards', 'backup'].forEach(id => {
       const el = document.getElementById(`tab-${id}`);
       if (el) el.classList.toggle('hidden', id !== tab);
     });
@@ -708,6 +907,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isAct = btn.dataset.tab === tab;
       btn.className = `nav-m-btn flex flex-col items-center px-2 py-1 font-bold text-[11px] ${isAct ? 'text-indigo-600' : 'text-slate-500'}`;
     });
+    if (tab === 'home') renderHomeLibraryCard();
+    if (tab === 'library') renderLibrary();
     if (tab === 'plan') renderPlan();
     if (tab === 'rewards') renderRewards();
   }
@@ -734,7 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderStage() {
     stopSpeech();
-    const u = INTERMEDIATE_UNITS[currentUnit] || INTERMEDIATE_UNITS.t_academic;
+    const u = INTERMEDIATE_UNITS[currentUnit] || INTERMEDIATE_UNITS.az_g_ch1_2;
     document.getElementById('current-unit-title').textContent = u.title;
     document.getElementById('current-unit-subtitle').textContent = u.subtitle;
     document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('stage-active', b.dataset.stage === currentStage));
@@ -753,6 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
       [
         { id: 'cards', label: `🃏 翻翻卡 (${doneArr.length}/${u.vocab.length})`, cls: 'bg-indigo-600 text-white' },
         { id: 'quiz', label: '📝 單字測驗', cls: 'bg-emerald-500 text-white' },
+        { id: 'mixed_quiz', label: '🎯 綜合測驗 (四選一)', cls: 'bg-amber-500 text-white' },
         { id: 'spell', label: '✍️ 拼字挑戰', cls: 'bg-blue-500 text-white' },
         { id: 'srs', label: '🧠 智慧翻卡', cls: 'bg-slate-900 text-white' }
       ].forEach(m => {
@@ -821,7 +1023,75 @@ document.addEventListener('DOMContentLoaded', () => {
                 state.coins += 1; saveState();
                 fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
               } else {
-                fb.textContent = `再試一次！正確答案是「${w.zh}」`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+                fb.textContent = '再試一次！答案不正確，請重新選擇。'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+              }
+            });
+            optsEl.appendChild(b);
+          });
+          box.appendChild(card);
+        });
+      } else if (vocabMode === 'mixed_quiz') {
+        const letters = ['(A)', '(B)', '(C)', '(D)'];
+        const quizList = [];
+        u.vocab.forEach((w, i) => {
+          const others = u.vocab.filter((_, idx) => idx !== i).sort(() => 0.5 - Math.random()).slice(0, 3);
+          const mode = i % 3;
+          if (mode === 0) {
+            quizList.push({
+              type: '英翻中',
+              badgeCls: 'bg-sky-100 text-sky-700',
+              q: `Which Chinese meaning best matches "${w.en}" (${w.pos || ''})?`,
+              say: w.en,
+              options: [w.zh, ...others.map(o => o.zh)].sort(() => 0.5 - Math.random()),
+              ans: w.zh
+            });
+          } else if (mode === 1) {
+            quizList.push({
+              type: '中翻英',
+              badgeCls: 'bg-indigo-100 text-indigo-700',
+              q: `Which English word means 「${w.zh}」?`,
+              say: w.en,
+              options: [w.en, ...others.map(o => o.en)].sort(() => 0.5 - Math.random()),
+              ans: w.en
+            });
+          } else {
+            quizList.push({
+              type: '句子填空',
+              badgeCls: 'bg-amber-100 text-amber-800',
+              q: `In a GEPT Intermediate reading, the word ______ (${w.zh}) is frequently used to express a key idea.`,
+              say: w.en,
+              options: [w.en, ...others.map(o => o.en)].sort(() => 0.5 - Math.random()),
+              ans: w.en
+            });
+          }
+        });
+        quizList.forEach((qz, qi) => {
+          const card = document.createElement('div');
+          card.className = 'mb-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${qz.badgeCls}">${qz.type}</span>
+                <span class="font-bold text-sm text-slate-800">${qi + 1}. ${qz.q}</span>
+              </div>
+              <button type="button" class="play-q px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-bold btn-candy">🔊 發音</button>
+            </div>
+            <div class="opts grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.querySelector('.play-q').addEventListener('click', () => speak(qz.say));
+          const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+          qz.options.forEach((o, oi) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'w-full text-left px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 text-xs sm:text-sm font-bold text-slate-800 btn-candy';
+            b.textContent = `${letters[oi] || ''} ${o}`;
+            b.addEventListener('click', () => {
+              fb.classList.remove('hidden');
+              if (o === qz.ans) {
+                state.coins += 1; saveState();
+                fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+              } else {
+                fb.textContent = '再試一次！答案不正確，請重新選擇。'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
               }
             });
             optsEl.appendChild(b);
@@ -830,15 +1100,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } else if (vocabMode === 'srs') {
         if (!state.srs) state.srs = {};
+        if (!state.srsSchedule) state.srsSchedule = {};
         const now = Date.now();
+        const todayKey = getTodayKey();
+
+        // 收集今天及先前已到期的自動匯入單字
+        const autoImportedWords = new Set();
+        Object.keys(state.srsSchedule).forEach(dk => {
+          if (dk <= todayKey && Array.isArray(state.srsSchedule[dk])) {
+            state.srsSchedule[dk].forEach(en => autoImportedWords.add(en));
+          }
+        });
+
         const dueList = u.vocab.filter(w => {
           const s = state.srs[w.en];
+          if (autoImportedWords.has(w.en) && s && s.dueDate && s.dueDate <= todayKey) return true;
           return !s || (!s.mastered && (!s.nextAt || s.nextAt <= now));
         }).sort((a, b) => (state.srs[a.en]?.nextAt ?? 0) - (state.srs[b.en]?.nextAt ?? 0));
 
         const topBar = document.createElement('div');
         topBar.className = 'flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600 mb-4 px-1';
-        topBar.innerHTML = `<span>今日剩餘待複習：<b class="text-indigo-900">${dueList.length}</b> 字</span><span class="text-slate-500">排程：1分 / 5分 / 1天 / 3天 / 7天 / 14天</span>`;
+        topBar.innerHTML = `<span>今日剩餘待複習：<b class="text-indigo-900">${dueList.length}</b> 字</span><span class="text-slate-500">排程：1分 / 5分 / 1天 / 3天 / 7天 / 14天（1天以上自動匯入後續天數）</span>`;
         box.appendChild(topBar);
 
         if (dueList.length === 0) {
@@ -895,11 +1177,27 @@ document.addEventListener('DOMContentLoaded', () => {
               const targetTs = Date.now() + iv.ms;
               const td = new Date(targetTs);
               const dueDate = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
+
+              // 移除此單字在舊日期排程中的紀錄，避免重複
+              if (!state.srsSchedule) state.srsSchedule = {};
+              Object.keys(state.srsSchedule).forEach(dk => {
+                if (Array.isArray(state.srsSchedule[dk])) {
+                  state.srsSchedule[dk] = state.srsSchedule[dk].filter(x => x !== w.en);
+                  if (state.srsSchedule[dk].length === 0) delete state.srsSchedule[dk];
+                }
+              });
+
+              // 點選 1 天以上（有點印象/模糊/清楚/熟記）自動匯入對應的後續天數
+              if (iv.ms >= 86400000) {
+                if (!state.srsSchedule[dueDate]) state.srsSchedule[dueDate] = [];
+                if (!state.srsSchedule[dueDate].includes(w.en)) state.srsSchedule[dueDate].push(w.en);
+              }
+
               state.srs[w.en] = { mastered: iv.label === '熟記', label: iv.label, nextAt: targetTs, dueDate };
               state.coins += 1;
               if (!doneArr.includes(w.en)) doneArr.push(w.en);
               saveState();
-              showToast(`「${w.en}」已排入 ${iv.ms >= 86400000 ? dueDate + ' (' + iv.sub + ')' : iv.sub} 複習！`, '📅');
+              showToast(`「${w.en}」已自動匯入 ${iv.ms >= 86400000 ? dueDate + ' (' + iv.sub + ')' : iv.sub} 複習清單！`, '📅');
               renderStage();
             });
             btnGrid.appendChild(b);
@@ -907,25 +1205,24 @@ document.addEventListener('DOMContentLoaded', () => {
           box.appendChild(cardWrap);
         }
 
-        const scheduled = u.vocab.filter(w => state.srs[w.en] && state.srs[w.en].nextAt > now && state.srs[w.en].dueDate);
-        if (scheduled.length > 0) {
-          const byDate = {};
-          scheduled.forEach(w => {
-            const dKey = state.srs[w.en].dueDate;
-            if (!byDate[dKey]) byDate[dKey] = [];
-            byDate[dKey].push(`${w.en}（${state.srs[w.en].label}）`);
-          });
+        // 顯示所有已自動匯入後續天數的排程（依日期排序）
+        const futureDates = Object.keys(state.srsSchedule).filter(dk => Array.isArray(state.srsSchedule[dk]) && state.srsSchedule[dk].length > 0).sort();
+        if (futureDates.length > 0) {
           const schedBox = document.createElement('div');
           schedBox.className = 'max-w-2xl mx-auto mt-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2';
-          schedBox.innerHTML = `<div class="text-xs font-black text-indigo-800">📅 即將複習排程（到期當日會自動匯入待複習清單）</div>` +
-            Object.keys(byDate).sort().map(dk => `<div class="text-xs text-slate-700"><span class="font-bold text-indigo-700">${dk}</span>：${byDate[dk].join('、')}</div>`).join('');
+          schedBox.innerHTML = `<div class="text-xs font-black text-indigo-800">📅 後續天數自動匯入排程（到期當日自動進入待複習清單）</div>` +
+            futureDates.map(dk => {
+              const wordsText = state.srsSchedule[dk].map(en => `${en}（${state.srs[en]?.label || '複習'}）`).join('、');
+              const isTodayOrPast = dk <= todayKey;
+              return `<div class="text-xs text-slate-700"><span class="font-bold ${isTodayOrPast ? 'text-emerald-700' : 'text-indigo-700'}">${dk}${isTodayOrPast ? '（今日到期）' : ''}</span>：${wordsText}</div>`;
+            }).join('');
           box.appendChild(schedBox);
         }
       } else {
         u.vocab.forEach(w => {
           const card = document.createElement('div');
           card.className = 'mb-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200';
-          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-blue-900">${w.zh}（${w.en.length} 個字母）</span><button type="button" class="play-w px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button></div><div class="flex gap-2"><input type="text" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-blue-200 bg-white text-sm font-bold outline-none"><button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold btn-candy">送出</button></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-blue-900">${w.zh}（${w.en.length} 個字母）</span><button type="button" class="play-w px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button></div><div class="flex gap-2"><input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="latin" data-lpignore="true" data-form-type="other" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-blue-200 bg-white text-sm font-bold outline-none"><button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold btn-candy">送出</button></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
           card.querySelector('.play-w').addEventListener('click', () => speak(w.en));
           const inp = card.querySelector('.sp-in'), fb = card.querySelector('.fb');
           card.querySelector('.sp-btn').addEventListener('click', () => {
@@ -1099,7 +1396,470 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ==================== STORY LIBRARY (IndexedDB) ====================
+  const LIB_DB_NAME = 'gept_intermediate_lib_db';
+  const LIB_STORE_NAME = 'files';
+  let activeFolderName = null;
+  let activeBlobUrls = [];
+
+  function ensureLibQueueState() {
+    if (!state.libQueue) state.libQueue = { current: null, next: null };
+    if (!state.libraryRewarded) state.libraryRewarded = {};
+  }
+
+  function openLibDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(LIB_DB_NAME, 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(LIB_STORE_NAME)) r.result.createObjectStore(LIB_STORE_NAME, { keyPath: 'id' }); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function saveLibFile(rec) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).put(rec); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  async function getAllLibFiles() { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readonly'); const rq = tx.objectStore(LIB_STORE_NAME).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); }); }
+  async function deleteLibFile(id) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+  function detectFolderName(fileName) {
+    let base = String(fileName || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b(chapter|ch|track|part|vol|book|cd)\s*\d+\b/gi, '').replace(/^\d+\s*/, '').replace(/\s+/g, ' ').trim();
+    return base || '未分類課外書';
+  }
+
+  function revokeActiveBlobUrls() {
+    activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    activeBlobUrls = [];
+  }
+
+  async function deleteEntireFolder(folderName) {
+    ensureLibQueueState();
+    try {
+      const files = await getAllLibFiles();
+      for (const f of files) {
+        if (f.folder === folderName) await deleteLibFile(f.id);
+      }
+    } catch (e) {}
+    if (state.libQueue.current === folderName) {
+      state.libQueue.current = state.libQueue.next || null;
+      state.libQueue.next = null;
+    } else if (state.libQueue.next === folderName) {
+      state.libQueue.next = null;
+    }
+    saveState();
+    showToast(`已刪除書櫃「${folderName}」`, '🗑️');
+    renderLibrary();
+    renderHomeLibraryCard();
+  }
+
+  function renderHomeLibraryCard() {
+    ensureLibQueueState();
+    const badge = document.getElementById('home-lib-badge');
+    const body = document.getElementById('home-lib-body');
+    if (!badge || !body) return;
+    const cur = state.libQueue.current;
+    const nxt = state.libQueue.next;
+    const countSlots = (cur ? 1 : 0) + (nxt ? 1 : 0);
+    badge.textContent = cur ? `當週：${cur.slice(0, 14)} (${countSlots}/2)` : `槽位 ${countSlots}/2`;
+
+    if (!cur) {
+      body.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center text-xs sm:text-sm font-bold text-slate-600">目前沒有「當週書櫃」。請點右上角「📂 管理書櫃」匯入課外書並設為當週書櫃！</div>`;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800">
+        <span>📌 當週書櫃：${cur}${nxt ? `　｜　⏭️ 下週：${nxt}` : ''}</span>
+        <div class="flex gap-2">
+          <button type="button" id="btn-home-open-lib" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold btn-candy">📂 管理/匯入</button>
+          <button type="button" id="btn-home-del-lib" class="px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold btn-candy">🗑️ 刪除當週</button>
+        </div>
+      </div>
+      <div id="home-lib-media" class="space-y-3 mt-3">
+        <div class="text-xs font-bold text-slate-500 text-center py-2">正在載入當週 PDF 與 MP3 檔案...</div>
+      </div>`;
+    body.querySelector('#btn-home-open-lib').addEventListener('click', () => switchTab('library'));
+    body.querySelector('#btn-home-del-lib').addEventListener('click', () => deleteEntireFolder(cur));
+
+    const mediaEl = body.querySelector('#home-lib-media');
+    getAllLibFiles().then(files => {
+      const list = (files || []).filter(f => f.folder === cur).sort((a, b) => a.name.localeCompare(b.name));
+      if (!mediaEl) return;
+      if (list.length === 0) {
+        mediaEl.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500 text-center">此書櫃資料夾目前沒有檔案，請點「📂 管理/匯入」新增 PDF 或 MP3。</div>`;
+        return;
+      }
+      mediaEl.innerHTML = '';
+      const audios = list.filter(f => f.kind === 'audio');
+      const pdfs = list.filter(f => f.kind === 'pdf');
+
+      audios.forEach(f => {
+        const isCloud = !!f.externalUrl;
+        const url = isCloud ? f.externalUrl : URL.createObjectURL(f.blob);
+        if (!isCloud) activeBlobUrls.push(url);
+        const isFolder = isCloud && !f.driveId && /\/folders\//i.test(url);
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-cyan-50/70 border border-cyan-200 space-y-2';
+        if (isCloud && f.driveId) {
+          row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-cyan-900 truncate">☁️ 🎧 ${f.name}</span><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-sky-700 text-[11px] font-bold border border-sky-200">開雲端</a></div><iframe src="https://drive.google.com/file/d/${f.driveId}/preview" class="w-full h-16 rounded-xl border border-cyan-200 bg-white" allow="autoplay"></iframe>`;
+        } else if (isFolder) {
+          row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-cyan-900 truncate">☁️ 🎧 ${f.name}</span><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-black btn-candy">📂 前往雲端資料夾播放</a></div><div class="p-3 rounded-xl bg-white border border-dashed border-sky-200 text-xs font-bold text-slate-600">Google 雲端硬碟禁止直接內嵌「資料夾」頁面，請點右上角「前往雲端資料夾播放」，或在「故事書庫」貼上單一 MP3 檔案的分享連結即可在這裡直接播放。</div>`;
+        } else {
+          row.innerHTML = `<div class="flex justify-between items-center"><span class="text-xs font-bold text-cyan-900 truncate">${isCloud ? '☁️ ' : ''}🎧 ${f.name}</span></div><audio controls class="w-full h-9" src="${url}"></audio>`;
+        }
+        mediaEl.appendChild(row);
+      });
+
+      pdfs.forEach(f => {
+        const isCloud = !!f.externalUrl;
+        const url = isCloud ? f.externalUrl : URL.createObjectURL(f.blob);
+        if (!isCloud) activeBlobUrls.push(url);
+        const isFolder = isCloud && !f.driveId && /\/folders\//i.test(url);
+        const previewUrl = (isCloud && f.driveId) ? `https://drive.google.com/file/d/${f.driveId}/preview` : url;
+        const dlLink = isCloud
+          ? `<a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold">開雲端</a>`
+          : `<a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">下載</a>`;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
+        if (isFolder) {
+          row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">☁️ 📄 ${f.name}</span><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-black btn-candy">📂 前往雲端資料夾開啟</a></div><div class="p-4 rounded-xl bg-white border border-dashed border-sky-200 text-xs font-bold text-slate-600 leading-relaxed">Google 雲端硬碟不允許網頁直接內嵌「<b>資料夾連結</b>」（會出現 403 權限錯誤）。<br/>請點右上角按鈕前往雲端資料夾開啟，或將「<b>單一 PDF 檔案</b>」設為知道連結的任何人均可檢視後貼到故事書庫，即可直接內嵌閱讀！</div>`;
+        } else {
+          row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">${isCloud ? '☁️ ' : ''}📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${previewUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-slate-700 text-[11px] font-bold border border-slate-200">新視窗開啟</a>${dlLink}</div></div><iframe src="${previewUrl}" class="w-full h-[460px] rounded-xl border border-slate-200 bg-white"></iframe>`;
+        }
+        mediaEl.appendChild(row);
+      });
+
+      pdfs.forEach(f => {
+        const isCloud = !!f.externalUrl;
+        const url = isCloud ? f.externalUrl : URL.createObjectURL(f.blob);
+        if (!isCloud) activeBlobUrls.push(url);
+        const previewUrl = (isCloud && f.driveId) ? `https://drive.google.com/file/d/${f.driveId}/preview` : url;
+        const dlLink = isCloud
+          ? `<a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold">開雲端</a>`
+          : `<a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">下載</a>`;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
+        row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">${isCloud ? '☁️ ' : ''}📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${previewUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-slate-700 text-[11px] font-bold border border-slate-200">新視窗開啟</a>${dlLink}</div></div><iframe src="${previewUrl}" class="w-full h-[460px] rounded-xl border border-slate-200 bg-white"></iframe>`;
+        mediaEl.appendChild(row);
+      });
+    }).catch(() => {
+      if (mediaEl) mediaEl.innerHTML = `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-600 text-center">載入檔案失敗，請稍後再試。</div>`;
+    });
+  }
+
+  async function renderLibrary() {
+    ensureLibQueueState();
+    const grid = document.getElementById('library-folders');
+    if (!grid) return;
+    grid.innerHTML = '';
+    let files = [];
+    try { files = await getAllLibFiles(); } catch (e) {}
+    const groups = {};
+    files.forEach(f => { if (!groups[f.folder]) groups[f.folder] = []; groups[f.folder].push(f); });
+    const names = Object.keys(groups).sort();
+    if (names.length === 0) {
+      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 text-center py-6 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-xs font-bold text-slate-500">尚未匯入課外書，請在上方選擇 PDF 或音檔並點擊「✨ 匯入到同一資料夾」！</div>`;
+      return;
+    }
+    names.forEach(folderName => {
+      const list = groups[folderName];
+      const isCur = state.libQueue.current === folderName;
+      const isNxt = state.libQueue.next === folderName;
+      const pdfCount = list.filter(f => f.kind === 'pdf').length;
+      const audioCount = list.filter(f => f.kind === 'audio').length;
+      const card = document.createElement('div');
+      card.className = `p-4 rounded-2xl bg-slate-50 border-2 ${isCur ? 'border-amber-500' : 'border-slate-200'} space-y-2`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <span class="font-black text-slate-900 text-sm truncate">📁 ${folderName}</span>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 shrink-0">${isCur ? '📌 當週' : isNxt ? '⏭️ 下週' : `PDF ${pdfCount} / 音檔 ${audioCount}`}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="b-open px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold">📂 開啟</button>
+          <button type="button" class="b-cur px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-bold">設為當週</button>
+          <button type="button" class="b-nxt px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-bold">設為下週</button>
+          <button type="button" class="b-del ml-auto px-2.5 py-1 rounded-lg bg-rose-100 text-rose-600 text-[10px] font-bold">🗑️ 刪除</button>
+        </div>`;
+      const openThisFolder = () => {
+        activeFolderName = folderName;
+        revokeActiveBlobUrls();
+        const viewer = document.getElementById('library-viewer');
+        viewer.classList.remove('hidden');
+        document.getElementById('viewer-folder-title').textContent = `📁 ${folderName}`;
+        const doneBtn = document.getElementById('btn-viewer-done');
+        const alreadyDone = state.libraryRewarded && state.libraryRewarded[folderName];
+        doneBtn.textContent = alreadyDone ? '✅ 已領取獎勵' : '✅ 讀完領獎勵 (+2🪙)';
+        doneBtn.disabled = !!alreadyDone;
+        const aEl = document.getElementById('viewer-audio-list');
+        const pEl = document.getElementById('viewer-pdf-list');
+        aEl.innerHTML = ''; pEl.innerHTML = '';
+        list.sort((a, b) => a.name.localeCompare(b.name)).forEach(f => {
+          const isCloud = !!f.externalUrl;
+          const url = isCloud ? f.externalUrl : URL.createObjectURL(f.blob);
+          if (!isCloud) activeBlobUrls.push(url);
+          const isFolder = isCloud && !f.driveId && /\/folders\//i.test(url);
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2';
+          if (f.kind === 'audio') {
+            if (isCloud && f.driveId) {
+              row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">☁️ 🎧 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-sky-700 text-[11px] font-bold border border-sky-200">開雲端</a><button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><iframe src="https://drive.google.com/file/d/${f.driveId}/preview" class="w-full h-16 rounded-xl border border-slate-200 bg-white" allow="autoplay"></iframe>`;
+            } else if (isFolder) {
+              row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">☁️ 🎧 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-black btn-candy">📂 開啟雲端資料夾</a><button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><div class="p-3 rounded-xl bg-white border border-dashed border-sky-200 text-xs font-bold text-slate-600">Google 雲端硬碟不允許直接內嵌資料夾連結（會出現 403）。請點「開啟雲端資料夾」，或貼上單一 MP3 檔案連結即可內嵌播放。</div>`;
+            } else {
+              row.innerHTML = `<div class="flex justify-between items-center"><span class="text-xs font-bold text-slate-800 truncate">${isCloud ? '☁️ ' : ''}🎧 ${f.name}</span><button type="button" class="d text-xs text-rose-500">🗑️</button></div><audio controls class="w-full h-9" src="${url}"></audio>`;
+            }
+            aEl.appendChild(row);
+          } else {
+            const previewUrl = (isCloud && f.driveId) ? `https://drive.google.com/file/d/${f.driveId}/preview` : url;
+            const dlLink = isCloud
+              ? `<a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold">開雲端</a>`
+              : `<a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">下載</a>`;
+            if (isFolder) {
+              row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">☁️ 📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${f.rawUrl || url}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-black btn-candy">📂 開啟雲端資料夾</a><button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><div class="p-4 rounded-xl bg-white border border-dashed border-sky-200 text-xs font-bold text-slate-600 leading-relaxed">Google 雲端硬碟不允許網頁直接內嵌「<b>資料夾連結</b>」（因此剛才會出現 403 錯誤畫面）。<br/>請點右上角「📂 開啟雲端資料夾」直接檢視，或貼上「<b>單一 PDF 檔案</b>」的分享連結（權限設為知道連結的任何人均可檢視），即可在這裡直接閱讀！</div>`;
+            } else {
+              row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-slate-800 truncate">${isCloud ? '☁️ ' : ''}📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${previewUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-slate-700 text-[11px] font-bold border border-slate-200">新視窗開啟</a>${dlLink}<button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><iframe src="${previewUrl}" class="w-full h-[420px] rounded-xl border border-slate-200 bg-white"></iframe>`;
+            }
+            pEl.appendChild(row);
+          }
+          row.querySelector('.d').addEventListener('click', async () => {
+            await deleteLibFile(f.id);
+            showToast(`已刪除「${f.name}」`, '🗑️');
+            renderLibrary();
+          });
+        });
+      };
+      card.querySelector('.b-open').addEventListener('click', openThisFolder);
+      card.querySelector('.b-cur').addEventListener('click', () => {
+        if (state.libQueue.next === folderName) state.libQueue.next = null;
+        state.libQueue.current = folderName;
+        saveState();
+        showToast(`已將「${folderName}」設為當週書櫃！`, '📌');
+        renderLibrary(); renderHomeLibraryCard();
+      });
+      card.querySelector('.b-nxt').addEventListener('click', () => {
+        if (state.libQueue.current === folderName) state.libQueue.current = null;
+        state.libQueue.next = folderName;
+        saveState();
+        showToast(`已將「${folderName}」排入下週書櫃！`, '⏭️');
+        renderLibrary(); renderHomeLibraryCard();
+      });
+      card.querySelector('.b-del').addEventListener('click', () => deleteEntireFolder(folderName));
+      grid.appendChild(card);
+    });
+  }
+
   // Events
+  const AZ_FOLDER_NAME = "A to Z Mysteries - The Goose's Gold";
+
+  async function renderAzHomeOriginalMedia() {
+    const box = document.getElementById('az-home-original-media');
+    if (!box) return;
+    let files = [];
+    try { files = await getAllLibFiles(); } catch (e) {}
+    const azFiles = (files || []).filter(f =>
+      f.folder === AZ_FOLDER_NAME || /goose|a\s*to\s*z/i.test(f.name)
+    );
+    const audios = azFiles.filter(f => f.kind === 'audio').sort((a, b) => a.name.localeCompare(b.name));
+    const pdfs = azFiles.filter(f => f.kind === 'pdf').sort((a, b) => a.name.localeCompare(b.name));
+
+    if (audios.length === 0 && pdfs.length === 0) {
+      box.innerHTML = `<div class="p-3 rounded-xl bg-white/80 border border-dashed border-amber-300 text-xs font-bold text-amber-800 text-center">尚未掛載原始檔案，請點上方「🎧 掛載原版 MP3」與「📄 掛載原版 PDF」一次選取後，以後打開首頁就能直接聽與看！</div>`;
+      return;
+    }
+
+    box.innerHTML = '';
+    audios.forEach(f => {
+      const url = URL.createObjectURL(f.blob);
+      activeBlobUrls.push(url);
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl bg-cyan-50 border border-cyan-200 space-y-1.5';
+      row.innerHTML = `<div class="flex justify-between items-center gap-2"><span class="text-xs font-bold text-cyan-900 truncate">🎧 ${f.name}</span><button type="button" class="btn-az-del text-xs text-rose-500 font-bold">🗑️</button></div><audio controls class="w-full h-9" src="${url}"></audio>`;
+      row.querySelector('.btn-az-del').addEventListener('click', async () => {
+        await deleteLibFile(f.id);
+        renderAzHomeOriginalMedia();
+        renderLibrary();
+      });
+      box.appendChild(row);
+    });
+    pdfs.forEach(f => {
+      const url = URL.createObjectURL(f.blob);
+      activeBlobUrls.push(url);
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl bg-white border border-indigo-200 space-y-2';
+      row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-indigo-900 truncate">📄 ${f.name}</span><div class="flex items-center gap-1.5"><a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">新視窗開啟</a><a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">下載</a><button type="button" class="btn-az-del text-xs text-rose-500 font-bold">🗑️</button></div></div><iframe src="${url}" class="w-full h-[500px] rounded-xl border border-slate-200 bg-white"></iframe>`;
+      row.querySelector('.btn-az-del').addEventListener('click', async () => {
+        await deleteLibFile(f.id);
+        renderAzHomeOriginalMedia();
+        renderLibrary();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  const azMp3Input = document.getElementById('az-home-mp3-input');
+  if (azMp3Input) {
+    azMp3Input.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      ensureLibQueueState();
+      await saveLibFile({ id: 'az_mp3_' + Date.now(), name: f.name, folder: AZ_FOLDER_NAME, kind: 'audio', blob: f });
+      if (!state.libQueue.current) state.libQueue.current = AZ_FOLDER_NAME;
+      saveState();
+      e.target.value = '';
+      showToast(`已掛載原版 MP3：${f.name}`, '🎧');
+      renderAzHomeOriginalMedia();
+      renderHomeLibraryCard();
+    });
+  }
+  const azPdfInput = document.getElementById('az-home-pdf-input');
+  if (azPdfInput) {
+    azPdfInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      ensureLibQueueState();
+      await saveLibFile({ id: 'az_pdf_' + Date.now(), name: f.name, folder: AZ_FOLDER_NAME, kind: 'pdf', blob: f });
+      if (!state.libQueue.current) state.libQueue.current = AZ_FOLDER_NAME;
+      saveState();
+      e.target.value = '';
+      showToast(`已掛載原版 PDF：${f.name}`, '📄');
+      renderAzHomeOriginalMedia();
+      renderHomeLibraryCard();
+    });
+  }
+  renderAzHomeOriginalMedia();
+
+  document.getElementById('btn-home-goto-lib').addEventListener('click', () => switchTab('library'));
+  const GDRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/14ThpHRrEVUC8omW08ayuxxegD1Tp5MXw?usp=drive_link';
+  const GDRIVE_LIST_API_URL = 'https://script.google.com/macros/s/AKfycbzNqdumNmVWoCjaExuyIAkpTKcA04OGyqFqZLLwo4YDp_nmhPtlJEM3gEFjTfNfB5-PQA/exec';
+
+  async function loadGdriveFileList(filterKind = null) {
+    const sel = document.getElementById('gdrive-dropdown-select');
+    const st = document.getElementById('gdrive-list-status');
+    if (!sel) return;
+    if (st) {
+      st.textContent = '⏳ 正在從你的 Google 雲端硬碟讀取檔案清單...';
+      st.classList.remove('hidden');
+    }
+    sel.innerHTML = `<option value="">⏳ 載入中...</option>`;
+    try {
+      const res = await fetch(`${GDRIVE_LIST_API_URL}?action=list`);
+      const data = await res.json();
+      if (!data || !data.ok || !Array.isArray(data.files)) {
+        throw new Error(data && data.error ? data.error : '回傳格式錯誤');
+      }
+      let items = data.files.filter(f => {
+        const mime = String(f.mime || '').toLowerCase();
+        const name = String(f.name || '').toLowerCase();
+        const isPdf = mime.includes('pdf') || name.endsWith('.pdf');
+        const isAudio = mime.includes('audio') || /\.(mp3|m4a|wav|ogg)$/i.test(name);
+        if (filterKind === 'pdf') return isPdf;
+        if (filterKind === 'audio') return isAudio;
+        return isPdf || isAudio;
+      });
+      if (items.length === 0) {
+        sel.innerHTML = `<option value="">（此資料夾內找不到符合的 PDF 或音檔）</option>`;
+        if (st) st.textContent = '⚠️ 找不到符合的檔案，請確認資料夾內已上傳 PDF 或 MP3。';
+        return;
+      }
+      sel.innerHTML = `<option value="">-- 請選擇要匯入的雲端檔案（共 ${items.length} 個） --</option>` +
+        items.map(f => {
+          const mime = String(f.mime || '').toLowerCase();
+          const name = String(f.name || '');
+          const kind = (mime.includes('pdf') || /\.pdf$/i.test(name)) ? 'pdf' : 'audio';
+          const icon = kind === 'pdf' ? '📄' : '🎧';
+          const rawUrl = `https://drive.google.com/file/d/${f.id}/view`;
+          return `<option value="${kind}|${name.replace(/"/g, '&quot;')}|${rawUrl}|${f.id}">${icon} ${name}</option>`;
+        }).join('');
+      if (st) st.textContent = `✅ 已成功載入 ${items.length} 個雲端檔案！請從上方下拉選單挑選後按「✨ 匯入」。`;
+    } catch (err) {
+      sel.innerHTML = `<option value="">⚠️ 載入失敗，請確認 Apps Script 部署權限為「所有人」</option>`;
+      if (st) st.textContent = `⚠️ 讀取失敗：${err.message || err}`;
+    }
+  }
+
+  const openGdriveBox = (kind, autoFetch = true) => {
+    document.getElementById('import-panel').classList.remove('hidden');
+    document.getElementById('gdrive-import-box').classList.remove('hidden');
+    if (kind) {
+      document.getElementById('gdrive-kind-select').value = kind;
+    }
+    if (autoFetch) loadGdriveFileList(kind);
+    const dd = document.getElementById('gdrive-dropdown-select');
+    if (dd) dd.focus();
+  };
+  document.getElementById('btn-open-gdrive-panel').addEventListener('click', () => openGdriveBox(null, true));
+  document.getElementById('btn-pick-gdrive-pdf').addEventListener('click', () => openGdriveBox('pdf', true));
+  document.getElementById('btn-pick-gdrive-audio').addEventListener('click', () => openGdriveBox('audio', true));
+  const btnRefreshGdrive = document.getElementById('btn-gdrive-refresh');
+  if (btnRefreshGdrive) btnRefreshGdrive.addEventListener('click', () => loadGdriveFileList(null));
+
+  document.getElementById('btn-gdrive-dropdown-import').addEventListener('click', async () => {
+    const val = (document.getElementById('gdrive-dropdown-select').value || '').trim();
+    if (!val) return showToast('請先從下拉選單選擇一個檔案喔！', '⚠️');
+    const [kind, name, rawUrl, explicitDriveId] = val.split('|');
+    const ov = document.getElementById('library-folder-override').value.trim();
+    ensureLibQueueState();
+    const targetFolder = ov || state.libQueue.current || detectFolderName(name);
+    const match = (rawUrl || '').match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || (rawUrl || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    const driveId = explicitDriveId || (match ? match[1] : '');
+
+    await saveLibFile({
+      id: 'gd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      folder: targetFolder,
+      kind,
+      driveId,
+      rawUrl: rawUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : GDRIVE_FOLDER_URL),
+      externalUrl: driveId ? `https://drive.google.com/file/d/${driveId}/preview` : (rawUrl || GDRIVE_FOLDER_URL),
+      blob: null
+    });
+    if (!state.libQueue.current) state.libQueue.current = targetFolder;
+    else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
+    document.getElementById('gdrive-dropdown-select').value = '';
+    saveState();
+    showToast(`已從雲端硬碟匯入「${name}」到「${targetFolder}」！`, '☁️');
+    renderLibrary(); renderHomeLibraryCard();
+  });
+
+  // Google 雲端硬碟連結匯入
+  document.getElementById('btn-import-gdrive').addEventListener('click', async () => {
+    const rawUrl = (document.getElementById('gdrive-link-input').value || '').trim();
+    const customName = (document.getElementById('gdrive-name-input').value || '').trim();
+    const kind = document.getElementById('gdrive-kind-select').value || 'pdf';
+    const ov = document.getElementById('library-folder-override').value.trim();
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return showToast('請貼上正確的 Google 雲端硬碟連結喔！', '⚠️');
+
+    const match = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    const driveId = match ? match[1] : '';
+    const name = customName || (kind === 'pdf' ? '雲端 PDF 書籍' : '雲端音檔');
+    ensureLibQueueState();
+    const targetFolder = ov || state.libQueue.current || detectFolderName(name);
+
+    await saveLibFile({
+      id: 'gd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name,
+      folder: targetFolder,
+      kind,
+      driveId,
+      rawUrl,
+      externalUrl: driveId ? `https://drive.google.com/file/d/${driveId}/preview` : rawUrl,
+      blob: null
+    });
+    if (!state.libQueue.current) state.libQueue.current = targetFolder;
+    else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
+    document.getElementById('gdrive-link-input').value = '';
+    document.getElementById('gdrive-name-input').value = '';
+    saveState();
+    showToast(`已從雲端硬碟加入「${name}」到「${targetFolder}」！`, '☁️');
+    renderLibrary(); renderHomeLibraryCard();
+  });
+  document.getElementById('btn-close-viewer').addEventListener('click', () => {
+    activeFolderName = null; revokeActiveBlobUrls();
+    document.getElementById('library-viewer').classList.add('hidden');
+  });
+  document.getElementById('btn-viewer-done').addEventListener('click', () => {
+    if (!activeFolderName || state.libraryRewarded[activeFolderName]) return;
+    state.libraryRewarded[activeFolderName] = true; state.coins += 2; saveState();
+    showToast(`🎉 讀完「${activeFolderName}」獲得 +2 🪙 金幣！`, '✨');
+    renderLibrary();
+  });
   document.getElementById('btn-open-daily-log').addEventListener('click', openDailyLogModal);
   document.getElementById('btn-close-daily-log').addEventListener('click', () => document.getElementById('daily-log-modal').classList.add('hidden'));
   document.getElementById('btn-next-mission-set').addEventListener('click', () => {
@@ -1115,10 +1875,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('.nav-btn, .nav-m-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => { currentStage = b.dataset.stage; renderStage(); }));
+  document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => {
+    currentStage = b.dataset.stage;
+    renderStage();
+  }));
   document.getElementById('btn-speed').addEventListener('click', () => {
     slowSpeech = !slowSpeech;
     document.getElementById('speed-label').textContent = slowSpeech ? '慢速' : '正常';
+  });
+  document.getElementById('btn-float-top').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   const emailModal = document.getElementById('email-modal');
@@ -1202,6 +1968,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderUnitTabs();
   renderPlan();
   renderStage();
+  renderHomeLibraryCard();
   updateHeader();
 });
 </script>
